@@ -12,7 +12,7 @@ A multilingual scam-awareness assistant that analyses suspicious text and explai
 
 ## Project structure
 
-```text
+
 scamshield-ai/
 ├── backend/
 │   ├── main.py
@@ -29,32 +29,32 @@ scamshield-ai/
 │       └── styles.css
 ├── .gitignore
 └── README.md
-```
+
 
 ## Run locally
 
 ### 1. Backend
 
-```bash
+
 cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
-```
+
 
 Edit `backend/.env` and add your private Sarvam key:
 
-```env
+
 SARVAM_API_KEY=your_private_key
 SARVAM_MODEL=sarvam-105b
-```
+
 
 Start the API:
 
-```bash
+
 uvicorn main:app --reload --port 8000
-```
+
 
 Check `http://127.0.0.1:8000/health`.
 
@@ -62,12 +62,12 @@ Check `http://127.0.0.1:8000/health`.
 
 Open a second terminal:
 
-```bash
+
 cd frontend
 npm install
 cp .env.example .env
 npm run dev
-```
+
 
 Open the local URL printed by Vite (normally `http://localhost:5173`).
 
@@ -77,12 +77,12 @@ Open the local URL printed by Vite (normally `http://localhost:5173`).
 
 Request:
 
-```json
+json
 {
   "text": "Your bank account will be blocked today. Share your OTP.",
   "language": "English"
 }
-```
+
 
 The backend calls Sarvam's `POST https://api.sarvam.ai/v2/chat/completions` endpoint using the `api-subscription-key` header. The API key stays on the backend.
 
@@ -95,4 +95,4 @@ The backend calls Sarvam's `POST https://api.sarvam.ai/v2/chat/completions` endp
 
 ## Current status
 
-Day 1 prototype in development.
+Day 1 complete: Text-based scam analysis with Sarvam 105B, including English and Telugu functional tests.
