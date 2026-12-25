@@ -36,7 +36,9 @@ export default function App() {
     }
   }
 
+  // A low score is not proof that a message is genuine or safe.
   const level = result?.risk_level || "low";
+  const riskLabel = level === "high" ? "Several warning signs" : level === "medium" ? "Some warning signs" : "Few warning signs";
 
   return (
     <div className="app-shell">
@@ -77,11 +79,11 @@ export default function App() {
             {!result && !loading && <div className="empty-state"><div className="empty-icon"><ShieldCheck size={34} /></div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>Your analysis appears here</h2><p>Paste a message and select Analyse. ScamShield will look for pressure tactics, requests for sensitive information and other warning signs.</p><div className="empty-tags"><span>Risk assessment</span><span>Evidence</span><span>Next steps</span></div></div>}
             {loading && <div className="empty-state"><LoaderCircle className="spin loading-icon" size={38} /><h2>Reviewing the message...</h2><p>ScamShield is checking the wording for common fraud indicators.</p></div>}
             {result && <div className="report">
-              <div className="report-top"><div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>Analysis complete</h2></div><span className={`risk-badge ${level}`}>{level} risk</span></div>
-              <div className={`score-panel ${level}`}><div><span className="score-label">HEURISTIC RISK SCORE</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
+              <div className="report-top"><div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>Analysis complete</h2></div><span className={`risk-badge ${level}`}>{riskLabel}</span></div>
+              <div className={`score-panel ${level}`}><div><span className="score-label">HEURISTIC WARNING SCORE · NOT A FRAUD PROBABILITY</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
               <p className="summary">{result.summary}</p>
               <div className="report-section"><h3>Warning signs found</h3>
-                {result.detected_tactics?.length ? result.detected_tactics.map((t, i) => <div className="tactic" key={i}><div className="tactic-title"><AlertTriangle size={16} />{t.name}</div><blockquote>“{t.evidence}”</blockquote><p>{t.explanation}</p></div>) : <div className="no-signs"><CheckCircle2 size={17} /> No clear scam tactic was identified in this text. Stay cautious.</div>}
+                {result.detected_tactics?.length ? result.detected_tactics.map((t, i) => <div className="tactic" key={i}><div className="tactic-title"><AlertTriangle size={16} />{t.name}</div><blockquote>“{t.evidence}”</blockquote><p>{t.explanation}</p></div>) : <div className="no-signs"><CheckCircle2 size={17} /> No clear scam tactic was identified in this text. This does not prove the message is genuine.</div>}
               </div>
               <div className="report-section"><h3>What you should do</h3><ul className="actions">{result.recommended_actions?.map((a, i) => <li key={i}><CheckCircle2 size={16} />{a}</li>)}</ul></div>
               <p className="disclaimer">{result.disclaimer}</p>
