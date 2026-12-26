@@ -111,3 +111,33 @@ The backend calls Sarvam's `POST https://api.sarvam.ai/v2/chat/completions` endp
 ## Current status
 
 **Day 1 complete:** Text-based scam analysis using Sarvam 105B, with initial English and Telugu functional checks. Audio, screenshot, and voice features remain planned.
+
+
+## Day 2 implementation — Audio scam detection
+
+- Integrated Sarvam Saaras v4 speech-to-text through the FastAPI backend.
+- Added audio recording upload to the React frontend.
+- Added transcript display and automatic insertion into the message input.
+- Connected the transcript to Sarvam 105B for scam analysis.
+- Generated structured safety reports containing heuristic risk scores, detected tactics, evidence and recommended actions.
+- Successfully tested the end-to-end flow with a fabricated bank KYC scam-call recording in M4A format.
+
+### Audio API
+
+`POST /api/transcribe`
+
+Accepts an audio file as multipart form data and returns the transcript, detected language metadata and transcription model.
+
+The backend validates the file format and upload size before forwarding it to Sarvam Saaras v4.
+
+The audio transcript can then be analysed using the existing `POST /api/analyze` endpoint.
+
+### Current capabilities
+
+- Pasted message analysis using Sarvam 105B.
+- Audio transcription using Sarvam Saaras v4.
+- Scam analysis of transcribed call recordings.
+- English, Telugu and Hindi explanation options in the text-analysis interface.
+
+Audio transcription and scam analysis were demonstrated end to end using a fabricated English KYC scam-call recording. Broader language and audio-format testing remains ongoing.
+
