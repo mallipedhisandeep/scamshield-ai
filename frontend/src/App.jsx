@@ -1,6 +1,14 @@
 import { useState } from "react";
-import { ShieldCheck, ScanSearch, AlertTriangle, CheckCircle2, LoaderCircle, Languages, Sparkles } from "lucide-react";
-
+import {
+  ShieldCheck,
+  ScanSearch,
+  AlertTriangle,
+  CheckCircle2,
+  LoaderCircle,
+  Languages,
+  Sparkles,
+  AudioLines
+} from "lucide-react";
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
 const example = "Dear customer, your bank KYC has expired. Your account will be blocked today. Click this link immediately and verify your Aadhaar and OTP.";
@@ -11,6 +19,9 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [audioFile, setAudioFile] = useState(null);
+  const [transcribing, setTranscribing] = useState(false);
+  const [transcript, setTranscript] = useState("");
 
   async function analyze() {
     setError("");
@@ -36,9 +47,45 @@ export default function App() {
     }
   }
 
-  // A low score is not proof that a message is genuine or safe.
+
+async function transcribeAudio() {
+  if (!audioFile) {
+    setError("Please select an audio recording first.");
+    return;
+  }
+
+  setError("");
+  setResult(null);
+  setTranscript("");
+  setTranscribing(true);
+
+  try {
+    const formData = new FormData();
+    formData.append("file", audioFile);
+
+    const response = await fetch(`${API_BASE}/api/transcribe`, {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Audio transcription failed.");
+    }
+
+    setTranscript(data.transcript);
+    setMessage(data.transcript);
+
+  } catch (err) {
+    setError(err.message || "Could not transcribe audio.");
+  } finally {
+    setTranscribing(false);
+  }
+}
+
+
   const level = result?.risk_level || "low";
-  const riskLabel = level === "high" ? "Several warning signs" : level === "medium" ? "Some warning signs" : "Few warning signs";
 
   return (
     <div className="app-shell">
@@ -62,6 +109,60 @@ export default function App() {
             </div>
             <label htmlFor="message">Paste the suspicious SMS, WhatsApp message or text from a call</label>
             <textarea id="message" value={message} onChange={e => setMessage(e.target.value)} placeholder="Paste the message here. You can remove personal details first..." maxLength={8000} />
+
+<div className="audio-upload">
+  <div className="audio-heading">
+    <span> <ScanSearch size={17} /> </span>
+    <div>
+      <strong>Analyse a suspicious call</strong>
+      <p>Upload a recording and let Saaras convert speech into text.</p>
+    </div>
+  </div>
+
+  <input
+    type="file"
+    accept=".wav,.mp3,.aac,.flac,.ogg,.opus,.m4a,.mp4,.aiff,.amr,.wma,.webm,audio/*"
+    onChange={(e) => {
+      setAudioFile(e.target.files?.[0] || null);
+      setTranscript("");
+      setError("");
+      setResult(null);
+    }}
+  />
+
+  {audioFile && (
+    <p className="selected-audio">
+      Selected: {audioFile.name}
+    </p>
+  )}
+
+  <button
+    className="transcribe-button"
+    onClick={transcribeAudio}
+    disabled={!audioFile || transcribing}
+  >
+    {transcribing ? (
+      <>
+        <LoaderCircle className="spin" size={17} />
+        Transcribing audio...
+      </>
+    ) : (
+      <>
+        <AudioLines size={17} />
+        Transcribe with Saaras
+      </>
+    )}
+  </button>
+
+  {transcript && (
+    <div className="transcript-box">
+      <strong>Transcription complete</strong>
+      <p>{transcript}</p>
+      <span>Transcript added to the message box. Click Analyse message below.</span>
+    </div>
+  )}
+</div>
+
             <div className="textarea-footer"><button className="text-button" onClick={() => { setMessage(example); setResult(null); setError(""); }}>Try a sample message</button><span>{message.length}/8000</span></div>
             <div className="controls">
               <label className="language-control"><Languages size={17} /><span>Explain in</span>
@@ -79,11 +180,11 @@ export default function App() {
             {!result && !loading && <div className="empty-state"><div className="empty-icon"><ShieldCheck size={34} /></div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>Your analysis appears here</h2><p>Paste a message and select Analyse. ScamShield will look for pressure tactics, requests for sensitive information and other warning signs.</p><div className="empty-tags"><span>Risk assessment</span><span>Evidence</span><span>Next steps</span></div></div>}
             {loading && <div className="empty-state"><LoaderCircle className="spin loading-icon" size={38} /><h2>Reviewing the message...</h2><p>ScamShield is checking the wording for common fraud indicators.</p></div>}
             {result && <div className="report">
-              <div className="report-top"><div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>Analysis complete</h2></div><span className={`risk-badge ${level}`}>{riskLabel}</span></div>
-              <div className={`score-panel ${level}`}><div><span className="score-label">HEURISTIC WARNING SCORE · NOT A FRAUD PROBABILITY</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
+              <div className="report-top"><div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>Analysis complete</h2></div><span className={`risk-badge ${level}`}>{level} risk</span></div>
+              <div className={`score-panel ${level}`}><div><span className="score-label">HEURISTIC RISK SCORE</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
               <p className="summary">{result.summary}</p>
               <div className="report-section"><h3>Warning signs found</h3>
-                {result.detected_tactics?.length ? result.detected_tactics.map((t, i) => <div className="tactic" key={i}><div className="tactic-title"><AlertTriangle size={16} />{t.name}</div><blockquote>“{t.evidence}”</blockquote><p>{t.explanation}</p></div>) : <div className="no-signs"><CheckCircle2 size={17} /> No clear scam tactic was identified in this text. This does not prove the message is genuine.</div>}
+                {result.detected_tactics?.length ? result.detected_tactics.map((t, i) => <div className="tactic" key={i}><div className="tactic-title"><AlertTriangle size={16} />{t.name}</div><blockquote>“{t.evidence}”</blockquote><p>{t.explanation}</p></div>) : <div className="no-signs"><CheckCircle2 size={17} /> No clear scam tactic was identified in this text. Stay cautious.</div>}
               </div>
               <div className="report-section"><h3>What you should do</h3><ul className="actions">{result.recommended_actions?.map((a, i) => <li key={i}><CheckCircle2 size={16} />{a}</li>)}</ul></div>
               <p className="disclaimer">{result.disclaimer}</p>

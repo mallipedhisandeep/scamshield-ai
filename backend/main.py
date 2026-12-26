@@ -5,7 +5,7 @@ from typing import Literal
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -207,4 +207,103 @@ Scoring guidance:
         raise HTTPException(
             status_code=502,
             detail="Sarvam returned an invalid analysis format. Please try again.",
+        )
+
+
+@app.post("/api/transcribe")
+async def transcribe_audio(
+    file: UploadFile = File(...),
+):
+    if not SARVAM_API_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="Sarvam API key is not configured.",
+        )
+
+    allowed_extensions = {
+        ".wav", ".mp3", ".aac", ".flac", ".ogg",
+        ".opus", ".m4a", ".mp4", ".aiff", ".amr",
+        ".wma", ".webm",
+    }
+
+    filename = (file.filename or "").lower()
+    extension = os.path.splitext(filename)[1]
+
+    if extension not in allowed_extensions:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported audio format. Upload WAV, MP3, M4A or another supported audio file.",
+        )
+
+    audio_bytes = await file.read()
+
+    if not audio_bytes:
+        raise HTTPException(
+            status_code=400,
+            detail="The uploaded audio file is empty.",
+        )
+
+    # Prevent unnecessarily large uploads.
+    if len(audio_bytes) > 15 * 1024 * 1024:
+        raise HTTPException(
+            status_code=413,
+            detail="Audio file must be smaller than 15 MB.",
+        )
+
+    try:
+        async with httpx.AsyncClient(timeout=90.0) as client:
+            response = await client.post(
+                "https://api.sarvam.ai/speech-to-text",
+                headers={
+                    "api-subscription-key": SARVAM_API_KEY,
+                },
+                files={
+                    "file": (
+                        file.filename,
+                        audio_bytes,
+                        file.content_type or "application/octet-stream",
+                    )
+                },
+                data={
+                    "model": "saaras:v4",
+                    "mode": "transcribe",
+                },
+            )
+
+        if response.status_code >= 400:
+            raise HTTPException(
+                status_code=502,
+                detail=(
+                    f"Sarvam transcription failed "
+                    f"(HTTP {response.status_code}). "
+                    "Check API access, audio format and credits."
+                ),
+            )
+
+        data = response.json()
+        transcript = data.get("transcript", "").strip()
+
+        if not transcript:
+            raise HTTPException(
+                status_code=502,
+                detail="No speech could be transcribed from this recording.",
+            )
+
+        return {
+            "transcript": transcript,
+            "language_code": data.get("language_code"),
+            "language_probability": data.get("language_probability"),
+            "model": "saaras:v4",
+            "request_id": data.get("request_id"),
+        }
+
+    except httpx.TimeoutException:
+        raise HTTPException(
+            status_code=504,
+            detail="Audio transcription timed out. Please try again.",
+        )
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=502,
+            detail="Could not connect to Sarvam transcription service.",
         )
