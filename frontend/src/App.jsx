@@ -22,6 +22,9 @@ export default function App() {
   const [audioFile, setAudioFile] = useState(null);
   const [transcribing, setTranscribing] = useState(false);
   const [transcript, setTranscript] = useState("");
+  const [imageFile, setImageFile] = useState(null);
+  const [parsingImage, setParsingImage] = useState(false);
+  const [imagePreview, setImagePreview] = useState("");
 
   async function analyze() {
     setError("");
@@ -85,6 +88,35 @@ async function transcribeAudio() {
 }
 
 
+async function readScreenshot() {
+  if (!imageFile) {
+    setError("Please select a screenshot first.");
+    return;
+  }
+  setError("");
+  setResult(null);
+  setParsingImage(true);
+  try {
+    const formData = new FormData();
+    formData.append("file", imageFile);
+    const languageCode = language === "Telugu" ? "te-IN" : language === "Hindi" ? "hi-IN" : "en-IN";
+    formData.append("language", languageCode);
+    const response = await fetch(`${API_BASE}/api/parse-image`, {
+      method: "POST",
+      body: formData,
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Could not read the screenshot.");
+    setMessage(data.extracted_text);
+    setTranscript("");
+  } catch (err) {
+    setError(err.message || "Could not read screenshot.");
+  } finally {
+    setParsingImage(false);
+  }
+}
+
+
   const level = result?.risk_level || "low";
 
   return (
@@ -109,6 +141,33 @@ async function transcribeAudio() {
             </div>
             <label htmlFor="message">Paste the suspicious SMS, WhatsApp message or text from a call</label>
             <textarea id="message" value={message} onChange={e => setMessage(e.target.value)} placeholder="Paste the message here. You can remove personal details first..." maxLength={8000} />
+
+
+<div className="image-upload">
+  <div className="audio-heading">
+    <span><ScanSearch size={17} /></span>
+    <div>
+      <strong>Check a message screenshot</strong>
+      <p>Upload an SMS or WhatsApp screenshot. Sarvam Document AI will extract the text.</p>
+    </div>
+  </div>
+  <input
+    type="file"
+    accept="image/png,image/jpeg,image/tiff,.png,.jpg,.jpeg,.tif,.tiff"
+    onChange={(e) => {
+      const selected = e.target.files?.[0] || null;
+      setImageFile(selected);
+      setError("");
+      setResult(null);
+      setImagePreview(selected ? URL.createObjectURL(selected) : "");
+    }}
+  />
+  {imagePreview && <img className="screenshot-preview" src={imagePreview} alt="Selected message screenshot preview" />}
+  <button className="transcribe-button" onClick={readScreenshot} disabled={!imageFile || parsingImage}>
+    {parsingImage ? <><LoaderCircle className="spin" size={17} /> Reading screenshot...</> : <> <ScanSearch size={17} /> Extract text with Sarvam</>}
+  </button>
+  <p className="image-hint">Extracted text will appear in the message box. Review it, then click Analyse message.</p>
+</div>
 
 <div className="audio-upload">
   <div className="audio-heading">
