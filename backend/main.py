@@ -53,8 +53,21 @@ class Analysis(BaseModel):
 
     @model_validator(mode="after")
     def keep_score_and_findings_consistent(self):
-        if self.detected_tactics and self.risk_score == 0:
-            self.risk_score = 10
+        # The model's score is advisory. Apply a deterministic minimum based on
+        # the warning signs it actually returned, then derive the label from score.
+        tactic_names = " ".join(t.name.lower() for t in self.detected_tactics)
+        severity_floor = 0
+        if any(term in tactic_names for term in ("credential", "otp", "password", "pin", "sensitive information", "payment", "advance fee", "money transfer")):
+            severity_floor += 40
+        if any(term in tactic_names for term in ("suspicious link", "malicious link", "phishing link", "unsafe url")):
+            severity_floor += 30
+        if any(term in tactic_names for term in ("impersonation", "brand impersonation", "authority impersonation")):
+            severity_floor += 25
+        if any(term in tactic_names for term in ("urgency", "pressure", "threat", "account suspension")):
+            severity_floor += 15
+        if self.detected_tactics and severity_floor == 0:
+            severity_floor = min(20, 10 * len(self.detected_tactics))
+        self.risk_score = max(self.risk_score, min(severity_floor, 95))
         if self.risk_score <= 29:
             self.risk_level = "low"
         elif self.risk_score <= 69:
@@ -191,7 +204,7 @@ async def parse_screenshot(
                 f"{SARVAM_DOC_AI_URL}/job/parse",
                 headers=headers,
                 files={"file": (file.filename or "screenshot.png", image_bytes, file.content_type)},
-                data={"language": language, "output_format": "json"},
+                data={"language": language, "output_format": "json", "content_type": "printed"},
             )
             if submitted.status_code >= 400:
                 raise HTTPException(status_code=502, detail=f"Sarvam screenshot reading failed (HTTP {submitted.status_code}). Check Document AI access and credits.")
@@ -226,12 +239,20 @@ async def parse_screenshot(
                 raise HTTPException(status_code=502, detail="Could not retrieve the text from the screenshot.")
             result_data = result_response.json()
             text_blocks = []
+            visual_layout_tags = {
+                "image", "image-caption", "photograph", "chart", "diagram",
+                "advertisement", "logo", "signature",
+            }
             for document in result_data.get("documents", []):
                 for page in document.get("pages", []):
                     for block in sorted(page.get("blocks", []), key=lambda item: item.get("reading_order", 0)):
-                        block_text = block.get("text", "").strip()
-                        if block_text:
-                            text_blocks.append(block_text)
+                        block_text = (block.get("text") or "").strip()
+                        layout_tag = (block.get("layout_tag") or "").lower().replace("_", "-")
+                        # Parse also describes visual regions (icons, illustrations,
+                        # photographs). Those descriptions are not message content.
+                        if not block_text or layout_tag in visual_layout_tags:
+                            continue
+                        text_blocks.append(block_text)
             extracted_text = "\n".join(text_blocks).strip()
             if len(extracted_text) < 10:
                 raise HTTPException(status_code=422, detail="No readable message text was found. Try a clearer screenshot.")
