@@ -77,6 +77,49 @@ class Analysis(BaseModel):
         return self
 
 
+def detect_rule_based_tactics(message: str) -> list[Tactic]:
+    """Catch high-signal fraud indicators even when the language model misses them."""
+    text = message.strip()
+    lower = text.lower()
+    found: list[Tactic] = []
+
+    def add(name: str, pattern: str, explanation: str):
+        match = re.search(pattern, text, flags=re.IGNORECASE)
+        if match and not any(item.name == name for item in found):
+            found.append(Tactic(
+                name=name,
+                evidence=match.group(0).strip(),
+                explanation=explanation,
+            ))
+
+    add(
+        "Urgency or pressure",
+        r"(?:blocked|suspended|deactivated|closed|frozen).{0,70}(?:within|in|after)\\s+\\d+\\s*(?:hours?|days?)|(?:within|in)\\s+\\d+\\s*(?:hours?|days?).{0,70}(?:blocked|suspended|deactivated|KYC)",
+        "The message threatens a time-limited account consequence to pressure the recipient into acting quickly.",
+    )
+    add(
+        "KYC verification pressure",
+        r"(?:incomplete|expired|pending|update|verify|complete).{0,45}KYC|KYC.{0,45}(?:incomplete|expired|pending|update|verify|complete)",
+        "The message uses KYC verification as a reason to prompt an urgent account action. Verify requests only through the bank's official app or website.",
+    )
+    add(
+        "Financial institution impersonation",
+        r"\\b(?:SBI|State Bank of India|HDFC|ICICI|Axis Bank|Kotak|Paytm Payments Bank)\\b",
+        "The message invokes a financial institution's name. A name or logo alone does not authenticate the sender.",
+    )
+    add(
+        "Suspicious link",
+        r"https?://[^\\s<>]+|\\bwww\\.[^\\s<>]+",
+        "The message contains a link in an unsolicited account-warning context. Do not open it; navigate to the bank's official app or type its known website yourself.",
+    )
+    add(
+        "Request for sensitive information",
+        r"\\b(?:OTP|one[- ]time password|PIN|password|CVV|card number|Aadhaar number)\\b",
+        "The message refers to sensitive credentials or identity information. Never share OTPs, PINs or passwords through a message link.",
+    )
+    return found
+
+
 def extract_json(content: str) -> dict:
     """Parse JSON even if the model wraps it in a Markdown code fence."""
     cleaned = content.strip()
@@ -173,7 +216,28 @@ Scoring guidance:
             raw = "".join(part.get("text", "") for part in raw if isinstance(part, dict) and part.get("type") == "text")
         if not isinstance(raw, str) or not raw.strip():
             raise HTTPException(status_code=502, detail="Sarvam returned an empty text response. Please try again.")
-        return Analysis.model_validate(extract_json(raw))
+        parsed = extract_json(raw)
+        # Merge deterministic findings from the original message with model findings.
+        # This prevents an empty model tactic list from hiding obvious warning signs.
+        rule_findings = detect_rule_based_tactics(payload.text)
+        existing = parsed.get("detected_tactics") or []
+        existing_names = {str(item.get("name", "")).strip().lower() for item in existing if isinstance(item, dict)}
+        for finding in rule_findings:
+            if finding.name.lower() not in existing_names:
+                existing.append(finding.model_dump())
+        parsed["detected_tactics"] = existing
+
+        if not str(parsed.get("summary", "")).strip() or str(parsed.get("summary", "")).strip() in {"...", "…"}:
+            parsed["summary"] = "This message contains warning signs that should be verified through the organisation's official channels."
+        if not parsed.get("recommended_actions") or all(str(item).strip() in {"", "...", "…"} for item in parsed.get("recommended_actions", [])):
+            parsed["recommended_actions"] = [
+                "Do not click the link or reply to the sender.",
+                "Open your bank's official app or type its known website address yourself to check your account.",
+                "Contact the bank using the phone number on your card or official website if you are concerned.",
+            ]
+        if not str(parsed.get("disclaimer", "")).strip():
+            parsed["disclaimer"] = "This is an automated heuristic assessment, not proof that a message is fraudulent."
+        return Analysis.model_validate(parsed)
     except HTTPException:
         raise
     except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError):
