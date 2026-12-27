@@ -332,11 +332,11 @@ async def parse_screenshot(
                     continue
                 if re.fullmatch(r"(?:Today|Yesterday|Online|Last seen.*)", candidate, flags=re.IGNORECASE):
                     continue
-                if re.fullmatch(r"\\+?\\d[\\d\\s().-]{7,}\\d", candidate):
+                if re.fullmatch(r"\+?\d[\d\s().-]{7,}\d", candidate):
                     continue
-                if re.fullmatch(r"\\d{1,2}:\\d{2}(?:\\s?[AP]M)?", candidate, flags=re.IGNORECASE):
+                if re.fullmatch(r"\d{1,2}:\d{2}(?:\s?[AP]M)?", candidate, flags=re.IGNORECASE):
                     continue
-                if re.fullmatch(r"\\d{1,3}%", candidate):
+                if re.fullmatch(r"\d{1,3}%", candidate):
                     continue
                 cleaned_lines.append(candidate)
             extracted_text = "\n".join(cleaned_lines).strip()
