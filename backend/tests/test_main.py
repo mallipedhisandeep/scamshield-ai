@@ -62,3 +62,33 @@ def test_analysis_schema_rejects_out_of_range_score():
             "recommended_actions": ["Verify independently."],
             "disclaimer": "Not proof.",
         })
+
+
+
+def test_analysis_with_warning_tactic_cannot_have_zero_score():
+    result = main.Analysis.model_validate({
+        "risk_score": 0,
+        "risk_level": "low",
+        "summary": "One weak pressure indicator was found.",
+        "detected_tactics": [{
+            "name": "Urgency or pressure",
+            "evidence": "may result in a temporary restriction",
+            "explanation": "This wording may encourage hurried action."
+        }],
+        "recommended_actions": ["Verify through the bank's official channel."],
+        "disclaimer": "Automated assessment; not proof."
+    })
+    assert result.risk_score == 10
+    assert result.risk_level == "low"
+
+
+def test_analysis_risk_level_is_aligned_with_score():
+    result = main.Analysis.model_validate({
+        "risk_score": 45,
+        "risk_level": "low",
+        "summary": "Several warning signs were found.",
+        "detected_tactics": [],
+        "recommended_actions": ["Verify independently."],
+        "disclaimer": "Automated assessment; not proof."
+    })
+    assert result.risk_level == "medium"
