@@ -226,8 +226,15 @@ Scoring guidance:
                 existing.append(finding.model_dump())
         parsed["detected_tactics"] = existing
 
-        if not str(parsed.get("summary", "")).strip() or str(parsed.get("summary", "")).strip() in {"...", "…"}:
-            parsed["summary"] = "This message contains warning signs that should be verified through the organisation's official channels."
+        if rule_findings:
+            finding_names = [item.name.lower() for item in rule_findings]
+            readable = ", ".join(item.name.lower() for item in rule_findings)
+            parsed["summary"] = (
+                "This message contains warning signs: " + readable +
+                ". Do not use the link or rely on the sender's identity; verify the claim through the bank's official app or website."
+            )
+        elif not str(parsed.get("summary", "")).strip() or str(parsed.get("summary", "")).strip() in {"...", "…"}:
+            parsed["summary"] = "No strong warning signs were detected in the supplied text. This does not prove the message is genuine."
         if not parsed.get("recommended_actions") or all(str(item).strip() in {"", "...", "…"} for item in parsed.get("recommended_actions", [])):
             parsed["recommended_actions"] = [
                 "Do not click the link or reply to the sender.",
@@ -317,6 +324,22 @@ async def parse_screenshot(
                             continue
                         text_blocks.append(block_text)
             extracted_text = "\n".join(text_blocks).strip()
+            # Remove common chat status-bar/header artifacts while preserving message content.
+            cleaned_lines = []
+            for line in extracted_text.splitlines():
+                candidate = line.strip()
+                if not candidate:
+                    continue
+                if re.fullmatch(r"(?:Today|Yesterday|Online|Last seen.*)", candidate, flags=re.IGNORECASE):
+                    continue
+                if re.fullmatch(r"\\+?\\d[\\d\\s().-]{7,}\\d", candidate):
+                    continue
+                if re.fullmatch(r"\\d{1,2}:\\d{2}(?:\\s?[AP]M)?", candidate, flags=re.IGNORECASE):
+                    continue
+                if re.fullmatch(r"\\d{1,3}%", candidate):
+                    continue
+                cleaned_lines.append(candidate)
+            extracted_text = "\n".join(cleaned_lines).strip()
             if len(extracted_text) < 10:
                 raise HTTPException(status_code=422, detail="No readable message text was found. Try a clearer screenshot.")
             return {"extracted_text": extracted_text[:8000], "model": "Sarvam Document AI Parse", "job_id": job_id}
