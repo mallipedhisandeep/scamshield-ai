@@ -7,7 +7,7 @@ import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 load_dotenv()
 
@@ -48,6 +48,22 @@ class Analysis(BaseModel):
     detected_tactics: list[Tactic]
     recommended_actions: list[str]
     disclaimer: str
+
+    @model_validator(mode="after")
+    def keep_score_and_findings_consistent(self):
+        # A supported warning sign cannot coexist with a zero-risk score.
+        # Keep this floor small: one weak indicator should remain low risk.
+        if self.detected_tactics and self.risk_score == 0:
+            self.risk_score = 10
+
+        # Derive the label from the score so the UI never shows contradictory bands.
+        if self.risk_score <= 29:
+            self.risk_level = "low"
+        elif self.risk_score <= 69:
+            self.risk_level = "medium"
+        else:
+            self.risk_level = "high"
+        return self
 
 
 def extract_json(content: str) -> dict:
@@ -112,6 +128,9 @@ Scoring guidance:
 - 0-29: low, 30-69: medium, 70-100: high.
 - The score is a heuristic risk indicator, NOT a probability of fraud.
 - If evidence is weak or absent, use a low score and explain uncertainty.
+- If you identify one or more supported warning tactics, NEVER return a risk_score of 0. Use at least 10 for a weak single indicator; increase the score only when evidence supports greater risk.
+- If no supported warning tactic is found, an overall score of 0 is allowed.
+- Keep risk_level consistent with risk_score: 0-29 low, 30-69 medium, 70-100 high.
 - Quote evidence only when the exact wording appears in the input.
 - Return an empty detected_tactics array if no tactic is supported.
 - Give 2 to 4 practical actions. Do not invent contact details or URLs.
