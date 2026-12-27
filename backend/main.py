@@ -80,7 +80,6 @@ class Analysis(BaseModel):
 def detect_rule_based_tactics(message: str) -> list[Tactic]:
     """Catch high-signal fraud indicators even when the language model misses them."""
     text = message.strip()
-    lower = text.lower()
     found: list[Tactic] = []
 
     def add(name: str, pattern: str, explanation: str):
@@ -94,7 +93,7 @@ def detect_rule_based_tactics(message: str) -> list[Tactic]:
 
     add(
         "Urgency or pressure",
-        r"(?:blocked|suspended|deactivated|closed|frozen).{0,70}(?:within|in|after)\\s+\\d+\\s*(?:hours?|days?)|(?:within|in)\\s+\\d+\\s*(?:hours?|days?).{0,70}(?:blocked|suspended|deactivated|KYC)",
+        r"(?:blocked|suspended|deactivated|closed|frozen).{0,70}(?:within|in|after)\s+\\d+\s*(?:hours?|days?)|(?:within|in)\s+\\d+\s*(?:hours?|days?).{0,70}(?:blocked|suspended|deactivated|KYC)",
         "The message threatens a time-limited account consequence to pressure the recipient into acting quickly.",
     )
     add(
@@ -104,17 +103,17 @@ def detect_rule_based_tactics(message: str) -> list[Tactic]:
     )
     add(
         "Financial institution impersonation",
-        r"\\b(?:SBI|State Bank of India|HDFC|ICICI|Axis Bank|Kotak|Paytm Payments Bank)\\b",
+        r"\b(?:SBI|State Bank of India|HDFC|ICICI|Axis Bank|Kotak|Paytm Payments Bank)\b",
         "The message invokes a financial institution's name. A name or logo alone does not authenticate the sender.",
     )
     add(
         "Suspicious link",
-        r"https?://[^\\s<>]+|\\bwww\\.[^\\s<>]+",
+        r"https?://[^\s<>]+|\bwww\\.[^\s<>]+",
         "The message contains a link in an unsolicited account-warning context. Do not open it; navigate to the bank's official app or type its known website yourself.",
     )
     add(
         "Request for sensitive information",
-        r"\\b(?:OTP|one[- ]time password|PIN|password|CVV|card number|Aadhaar number)\\b",
+        r"\b(?:OTP|one[- ]time password|PIN|password|CVV|card number|Aadhaar number)\b",
         "The message refers to sensitive credentials or identity information. Never share OTPs, PINs or passwords through a message link.",
     )
     return found
