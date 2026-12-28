@@ -160,6 +160,28 @@ def test_detects_credential_and_remote_access_requests():
     assert "Loan or refund bait" in names
 
 
+def test_detects_delivery_and_investment_scam_indicators():
+    delivery = "Your parcel is held. Pay the customs fee using this link to release it."
+    investment = "Guaranteed returns every day. Double your money with this crypto investment."
+    delivery_names = {item.name for item in main.detect_rule_based_tactics(delivery)}
+    investment_names = {item.name for item in main.detect_rule_based_tactics(investment)}
+    assert "Delivery or parcel scam indicator" in delivery_names
+    assert "Link-based action request" in delivery_names
+    assert "Investment or trading scam indicator" in investment_names
+
+
+def test_detects_job_and_multilingual_indicators():
+    message = "घर बैठे कमाएं, रोज़ाना कमाई के लिए पहले रिचार्ज करें"
+    names = {item.name for item in main.detect_rule_based_tactics(message)}
+    assert "Job or task scam indicator" in names
+
+
+def test_bank_name_alone_is_not_an_impersonation_signal():
+    message = "SBI monthly statement is available in your app."
+    names = {item.name for item in main.detect_rule_based_tactics(message)}
+    assert "Financial institution impersonation" not in names
+
+
 def test_genuine_bank_notice_without_pressure_is_not_auto_flagged():
     message = (
         "Your monthly bank statement is available in the mobile app. "
