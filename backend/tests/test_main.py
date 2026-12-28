@@ -92,3 +92,29 @@ def test_analysis_risk_level_is_aligned_with_score():
         "disclaimer": "Automated assessment; not proof."
     })
     assert result.risk_level == "medium"
+
+
+
+def test_speak_warning_requires_api_key(monkeypatch):
+    monkeypatch.setattr(main, "SARVAM_API_KEY", None)
+    response = client.post("/api/speak-warning", json={
+        "text": "Do not share your OTP.",
+        "language": "English",
+    })
+    assert response.status_code == 503
+
+
+def test_speak_warning_rejects_unsupported_language():
+    response = client.post("/api/speak-warning", json={
+        "text": "Do not share your OTP.",
+        "language": "French",
+    })
+    assert response.status_code == 422
+
+
+def test_speak_warning_rejects_empty_text():
+    response = client.post("/api/speak-warning", json={
+        "text": "",
+        "language": "English",
+    })
+    assert response.status_code == 422
