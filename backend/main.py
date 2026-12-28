@@ -86,7 +86,7 @@ class Analysis(BaseModel):
 
 
 def detect_rule_based_tactics(message: str) -> list[Tactic]:
-    """Detect common scam patterns as supporting signals, not proof of fraud."""
+    """Find evidence-backed fraud indicators across common scam categories."""
     text = message.strip()
     found: list[Tactic] = []
 
@@ -99,76 +99,68 @@ def detect_rule_based_tactics(message: str) -> list[Tactic]:
                 explanation=explanation,
             ))
 
-    add(
-        "Account blocking threat",
-        r"\b(?:account|bank account|card|wallet|SIM|खाता|अकाउंट|ఖాతా)\b.{0,90}\b(?:blocked|suspended|frozen|closed|deactivated|disabled|बंद|ब्लॉक|నిలిపి|బ్లాక్)\b|\b(?:blocked|suspended|frozen|closed|deactivated|disabled|बंद|ब्लॉक|నిలిపి|బ్లాక్)\b.{0,90}\b(?:account|card|wallet|SIM|खाता|अकाउंट|ఖాతా)\b",
-        "The message threatens an account or service restriction. Verify independently using the provider's official app or website.",
-    )
-    add(
-        "Urgency or pressure",
-        r"\b(?:immediately|urgent(?:ly)?|right away|today|within\s+\d+\s*(?:minutes?|hours?|days?)|in\s+\d+\s*(?:minutes?|hours?)|last chance|act now|before\s+(?:midnight| today)|तुरंत|अभी|आज ही|आज|వెంటనే|ఇప్పుడే|ఈరోజే|ఈ రోజు)\b",
-        "The message uses time pressure to encourage a quick decision without independent verification.",
-    )
-    add(
-        "KYC verification pressure",
-        r"(?:\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\b.{0,55}\bKYC\b|\bKYC\b.{0,55}\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\b|\bKYC\b.{0,80}\b(?:blocked|suspended|freeze|deactivate)\b|KYC.{0,55}(?:पूरा|अपडेट|सत्यापन|చేయండి|పూర్తి|నవీకరించండి))",
-        "The message uses KYC as a reason to prompt account action. Check KYC status only inside the institution's official app or branch.",
-    )
-    add(
-        "Financial institution impersonation",
-        r"\b(?:SBI|State Bank of India|HDFC|ICICI|Axis Bank|Kotak|Paytm Payments Bank|RBI|Reserve Bank of India)\b",
-        "The message invokes a financial institution or regulator. A name alone does not authenticate the sender.",
-    )
-    add(
-        "Government or authority impersonation",
-        r"\b(?:police|CBI|ED|income tax department|customs|court|government officer|Aadhaar department)\b",
-        "The message invokes an authority. Verify through independently located official channels; do not use contact details in the message.",
-    )
-    add(
-        "Suspicious link",
+    # Threats, urgency and account manipulation
+    add("Account blocking threat",
+        r"\b(?:account|bank account|card|wallet|SIM|खाता|अकाउंट|ఖాతా)\b.{0,100}\b(?:blocked|suspended|frozen|closed|deactivated|disabled|बंद|ब्लॉक|నిలిపి|బ్లాక్)\b|\b(?:blocked|suspended|frozen|closed|deactivated|disabled|बंद|ब्लॉक|నిలిపి|బ్లాక్)\b.{0,100}\b(?:account|card|wallet|SIM|खाता|अकाउंट|ఖాతా)\b",
+        "The message threatens to restrict an account or service. Verify independently.")
+    add("Urgency or pressure",
+        r"\b(?:immediately|urgent(?:ly)?|right away|today|within\s+\d+\s*(?:minutes?|hours?|days?)|last chance|act now|final warning|तुरंत|अभी|आज ही|వెంటనే|ఇప్పుడే|ఈరోజే|తక్షణం)\b",
+        "The wording pressures the recipient to act quickly.")
+    add("KYC verification pressure",
+        r"(?:\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\b.{0,60}\bKYC\b|\bKYC\b.{0,60}\b(?:incomplete|expired|pending|update|verify|complete|blocked|suspended)\b|KYC.{0,60}(?:पूरा|अपडेट|सत्यापन|చేయండి|పూర్తి|నవీకరించండి))",
+        "KYC is used to prompt action. Check status only through the official provider.")
+    add("Threat or intimidation",
+        r"\b(?:arrest warrant|legal action|police case|account will be seized|fine will be imposed|pay or face|disconnect your SIM|court notice|జైలు|అరెస్ట్|गिरफ्तार|जेल)\b",
+        "Threats or intimidation may be used to force a payment or disclosure.")
+
+    # Identity and authority claims. A name alone is a weak signal.
+    add("Financial institution impersonation",
+        r"\b(?:SBI|State Bank of India|HDFC|ICICI|Axis Bank|Kotak|Paytm Payments Bank|RBI|Reserve Bank of India)\b.{0,100}\b(?:verify|update|click|share|send|pay|blocked|OTP|KYC|account)\b|\b(?:verify|update|click|share|send|pay|blocked|OTP|KYC|account)\b.{0,100}\b(?:SBI|State Bank of India|HDFC|ICICI|Axis Bank|Kotak|Paytm Payments Bank|RBI|Reserve Bank of India)\b",
+        "The message combines a financial institution claim with an action request. A name does not authenticate the sender.")
+    add("Government or authority impersonation",
+        r"\b(?:police|CBI|ED|income tax department|customs|court|government officer|Aadhaar department|మున్సిపల్|పోలీస్|आयकर विभाग)\b.{0,100}\b(?:pay|verify|click|share|call|install|fine|arrest|urgent)\b",
+        "The message invokes an authority while requesting action. Verify through independently located official channels.")
+
+    # Links, credentials and account access
+    add("Suspicious link",
         r"https?://[^\s<>]+|\bwww\.[^\s<>]+",
-        "The message contains a URL. Do not open unexpected links; visit the organisation through its known official app or website.",
-    )
-    add(
-        "Link-based action request",
-        r"\b(?:click|open|tap|use|using|visit)\b.{0,45}\b(?:this|the)\s+link\b|\blink\b.{0,45}\b(?:verify|update|claim|receive|complete|continue)\b",
-        "The message directs the recipient to act through a link, but the link itself has not been verified.",
-    )
-    add(
-        "Request for sensitive information",
-        r"\b(?:OTP|one[- ]time password|PIN|password|CVV|card number|Aadhaar number|PAN number|UPI PIN|banking credentials)\b",
-        "The message refers to sensitive credentials or identity data. Never share OTPs, PINs, passwords or CVV codes.",
-    )
-    add(
-        "Payment or money transfer request",
-        r"\b(?:pay|payment|transfer|send|deposit|UPI|collect request|processing fee|registration fee|advance fee)\b.{0,70}\b(?:now|immediately|urgent|fee|deposit|account|QR|UPI|refund|prize|job|loan)\b|\b(?:send|transfer|pay)\s+(?:the\s+)?(?:money|amount|funds)\b",
-        "The message asks for money or a transfer. Independently verify the recipient and purpose before paying.",
-    )
-    add(
-        "Prize or lottery bait",
-        r"\b(?:you have won|winner|lottery|prize money|cash prize|lucky draw|claim your reward)\b",
-        "Unexpected prizes can be used to obtain fees or personal information. Do not pay to claim an unsolicited reward.",
-    )
-    add(
-        "Job or task scam indicator",
-        r"\b(?:work from home|part[- ]time job|daily income|earn \d+|task completion|like and subscribe|recharge to earn|job offer)\b",
-        "The message advertises earnings or tasks. Be cautious of requests to deposit money to unlock tasks or withdraw earnings.",
-    )
-    add(
-        "Loan or refund bait",
-        r"\b(?:instant loan|loan approved|loan processing|refund pending|refund released|cashback pending|claim refund)\b",
-        "The message uses a loan or refund claim that may be designed to collect fees or financial details. Verify with the provider directly.",
-    )
-    add(
-        "Remote access or screen-sharing request",
-        r"\b(?:AnyDesk|TeamViewer|QuickSupport|remote access|screen sharing|share your screen|install this app)\b",
-        "The message requests remote access or screen sharing, which can expose banking activity and credentials.",
-    )
-    add(
-        "Threat or intimidation",
-        r"\b(?:arrest warrant|legal action|police case|account will be seized|fine will be imposed|pay or face|disconnect your SIM)\b",
-        "The message uses threats or intimidation to force action. Confirm claims with the relevant organisation through official channels.",
-    )
+        "A URL is present. Its safety and ownership have not been verified.")
+    add("Link-based action request",
+        r"\b(?:click|open|tap|use|using|visit|follow)\b.{0,55}\b(?:this|the)\s+link\b|\blink\b.{0,55}\b(?:verify|update|claim|receive|complete|continue|login|log in)\b",
+        "The message directs the recipient to act through a link.")
+    add("Request for sensitive information",
+        r"\b(?:OTP|one[- ]time password|PIN|password|CVV|card number|Aadhaar number|PAN number|UPI PIN|banking credentials|security code|verification code|पासवर्ड|ओटीपी|పాస్‌వర్డ్|ఓటీపీ|పిన్)\b",
+        "The message refers to credentials or sensitive identity information.")
+    add("Remote access or screen-sharing request",
+        r"\b(?:AnyDesk|TeamViewer|QuickSupport|remote access|screen sharing|share your screen|install this app|ఆనిడెస్క్|स्क्रीन शेयर)\b",
+        "Remote access or screen sharing can expose private information and banking activity.")
+
+    # Money, rewards, jobs, loans and delivery
+    add("Payment or money transfer request",
+        r"\b(?:pay|payment|transfer|send|deposit|UPI|collect request|processing fee|registration fee|advance fee|డబ్బు పంపండి|చెల్లించండి|भुगतान|पैसे भेजें)\b.{0,90}\b(?:now|immediately|urgent|fee|deposit|account|QR|UPI|refund|prize|job|loan|release|unlock)\b|\b(?:send|transfer|pay)\s+(?:the\s+)?(?:money|amount|funds)\b",
+        "The message requests money or a transfer. Verify the recipient and reason independently.")
+    add("Prize or lottery bait",
+        r"\b(?:you have won|winner|lottery|prize money|cash prize|lucky draw|claim your reward|మీరు గెలిచారు|బహుమతి|आपने जीता|लॉटरी|इनाम)\b",
+        "An unexpected prize may be used to obtain fees or personal information.")
+    add("Job or task scam indicator",
+        r"\b(?:work from home|part[- ]time job|daily income|earn \d+|task completion|like and subscribe|recharge to earn|job offer|మీ ఇంటి నుంచే పని|రోజుకు సంపాదించండి|घर बैठे कमाएं|पार्ट टाइम नौकरी)\b",
+        "The message advertises earnings or tasks. Be cautious of deposits required to unlock work or withdrawals.")
+    add("Loan or refund bait",
+        r"\b(?:instant loan|loan approved|loan processing|refund pending|refund released|cashback pending|claim refund|తక్షణ రుణం|లోన్|రిఫండ్|तुरंत लोन|रिफंड)\b",
+        "A loan or refund claim may be used to collect fees or financial details.")
+    add("Delivery or parcel scam indicator",
+        r"\b(?:parcel|package|courier|delivery)\b.{0,100}\b(?:held|failed|address|customs|fee|pay|update|track|link)\b|\b(?:delivery failed|parcel held|customs fee|address confirmation)\b",
+        "A delivery claim is paired with a request or problem that should be checked in the courier's official app.")
+    add("Investment or trading scam indicator",
+        r"\b(?:guaranteed returns?|double your money|risk[- ]free profit|sure profit|crypto investment|trading signals?|investment opportunity|daily returns?|భారీ లాభాలు|గ్యారంటీ లాభం|गारंटीड रिटर्न|दोगुना पैसा)\b",
+        "Guaranteed or unusually high returns are a common investment-scam warning sign.")
+    add("Romance or relationship money request",
+        r"\b(?:emergency|medical emergency|stuck abroad|send me money|gift card|help me financially)\b.{0,100}\b(?:money|transfer|cash|gift card|payment)\b",
+        "The message combines an emotional emergency with a request for money.")
+    add("Account takeover or login alert",
+        r"\b(?:unusual login|new device login|account accessed|suspicious sign[- ]?in|password reset|verify your login|login attempt)\b",
+        "A login alert may be genuine or fabricated to lead to a fake sign-in page. Check directly in the official app.")
+
     return found
 
 def extract_json(content: str) -> dict:
@@ -278,15 +270,12 @@ Scoring guidance:
                 existing.append(finding.model_dump())
         parsed["detected_tactics"] = existing
 
-        if rule_findings:
-            finding_names = [item.name.lower() for item in rule_findings]
-            readable = ", ".join(item.name.lower() for item in rule_findings)
+        if not str(parsed.get("summary", "")).strip() or str(parsed.get("summary", "")).strip() in {"...", "…"}:
             parsed["summary"] = (
-                "This message contains warning signs: " + readable +
-                ". Do not use the link or rely on the sender's identity; verify the claim through the bank's official app or website."
+                "Warning signs were detected. Verify the sender and request independently before taking action."
+                if rule_findings else
+                "No strong warning signs were detected in the supplied text. This does not prove the message is genuine."
             )
-        elif not str(parsed.get("summary", "")).strip() or str(parsed.get("summary", "")).strip() in {"...", "…"}:
-            parsed["summary"] = "No strong warning signs were detected in the supplied text. This does not prove the message is genuine."
         if not parsed.get("recommended_actions") or all(str(item).strip() in {"", "...", "…"} for item in parsed.get("recommended_actions", [])):
             parsed["recommended_actions"] = [
                 "Do not click the link or reply to the sender.",
