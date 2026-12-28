@@ -943,3 +943,104 @@ body{
 .tactic-title svg{color:#c18427;stroke-width:2.4}
 .score-symbol svg{color:#d18b28;stroke-width:2.4}
 .transcribe-button svg{stroke-width:2.4}
+
+
+/* Safety report: clearer hierarchy, alignment and meaningful risk colours */
+.result-card{align-self:stretch}
+.report{width:100%;min-width:0}
+.report-top{
+  align-items:center;
+  padding-bottom:16px;
+  margin-bottom:18px;
+  border-bottom:1px solid rgba(116,139,171,.22);
+}
+.report-top>div{min-width:0}
+.report-top h2{margin-top:6px;line-height:1.2}
+.risk-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:34px;padding:8px 14px;letter-spacing:.35px;
+  border:1px solid transparent;font-size:10px;
+}
+.risk-badge.high{
+  color:#a92535;
+  background:linear-gradient(135deg,#ffe3e5,#ffd0d5);
+  border-color:#f1aab2;
+  box-shadow:0 4px 12px rgba(184,48,65,.10);
+}
+.risk-badge.medium{
+  color:#8b5700;background:linear-gradient(135deg,#fff1ce,#ffe5a6);
+  border-color:#edca79;
+}
+.risk-badge.low{
+  color:#1763a9;background:linear-gradient(135deg,#e2f1ff,#cfe5ff);
+  border-color:#a9cef5;
+}
+.score-panel{
+  min-height:116px;padding:20px 22px;border-radius:16px;
+  box-shadow:inset 0 1px rgba(255,255,255,.72),0 5px 16px rgba(37,56,83,.05);
+}
+.score-panel.high{
+  background:linear-gradient(115deg,#fff0ef 0%,#ffe1df 58%,#f8d5d5 100%);
+  border-color:#efb8b5;
+}
+.score-panel.medium{
+  background:linear-gradient(115deg,#fff7e7,#ffedc9 65%,#f8e2b6);
+  border-color:#ead09a;
+}
+.score-panel.low{
+  background:linear-gradient(115deg,#edf6ff,#e0edff 65%,#d4e5fb);
+  border-color:#bad3f1;
+}
+.score-panel.high .score-number{color:#922c37}
+.score-panel.medium .score-number{color:#80520c}
+.score-panel.low .score-number{color:#205d9c}
+.score-panel.high .score-symbol{color:#c33b46}
+.score-panel.medium .score-symbol{color:#b77916}
+.score-panel.low .score-symbol{color:#347fe9}
+.score-label{color:#58677c}
+.summary{
+  color:#3e4e65;font-size:13px;line-height:1.8;
+  padding:0 2px;margin:18px 0 20px;
+}
+.voice-warning{
+  background:linear-gradient(135deg,rgba(234,243,255,.9),rgba(246,248,253,.95));
+  border:1px solid #c9d9f0;border-radius:14px;
+  box-shadow:0 5px 16px rgba(49,91,151,.055);
+}
+.voice-warning .transcribe-button{
+  color:#fff;background:linear-gradient(105deg,#398bff,#315fd4);
+  border:1px solid #3978d6;
+  box-shadow:0 5px 14px rgba(49,111,210,.18);
+}
+.voice-warning .transcribe-button svg{color:#fff}
+.voice-warning .image-hint{color:#687992}
+.report-section{padding-top:19px;margin-top:19px}
+.report-section h3{
+  display:flex;align-items:center;gap:8px;
+  color:#26364d;font-size:13px;font-weight:800;
+}
+.tactic{
+  background:linear-gradient(135deg,#fffaf0,#fff5e4);
+  border:1px solid #ead7b2;
+  box-shadow:0 4px 13px rgba(113,82,29,.045);
+  padding:15px;border-radius:13px;
+}
+.tactic-title{color:#86570d;font-size:12px}
+.tactic-title svg{color:#c48725}
+.tactic blockquote{
+  color:#35445b;border-left:3px solid #d49b3c;
+  background:rgba(255,255,255,.48);border-radius:0 7px 7px 0;
+  padding:7px 10px;margin:11px 0;
+}
+.tactic p{color:#647187;line-height:1.7}
+.actions li{color:#3e5068}
+.actions svg,.no-signs svg{color:#347fe9}
+.disclaimer{
+  background:#f0f4fa;border:1px solid #dce4ef;
+  color:#66758b;border-radius:11px;
+}
+@media(max-width:520px){
+  .report-top{align-items:flex-start}
+  .risk-badge{margin-top:2px;padding:7px 10px;font-size:9px}
+  .score-panel{min-height:100px;padding:16px}
+}
