@@ -131,7 +131,7 @@ def detect_rule_based_tactics(message: str) -> list[Tactic]:
     )
     add(
         "Link-based action request",
-        r"\b(?:click|open|tap|use|visit)\b.{0,45}\b(?:this|the)\s+link\b|\blink\b.{0,45}\b(?:verify|update|claim|receive|complete|continue)\b",
+        r"\b(?:click|open|tap|use|using|visit)\b.{0,45}\b(?:this|the)\s+link\b|\blink\b.{0,45}\b(?:verify|update|claim|receive|complete|continue)\b",
         "The message directs the recipient to act through a link, but the link itself has not been verified.",
     )
     add(
