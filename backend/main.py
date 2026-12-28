@@ -101,17 +101,17 @@ def detect_rule_based_tactics(message: str) -> list[Tactic]:
 
     add(
         "Account blocking threat",
-        r"\b(?:account|bank account|card|wallet|SIM)\b.{0,90}\b(?:blocked|suspended|frozen|closed|deactivated|disabled)\b|\b(?:blocked|suspended|frozen|closed|deactivated|disabled)\b.{0,90}\b(?:account|card|wallet|SIM)\b",
+        r"\b(?:account|bank account|card|wallet|SIM|खाता|अकाउंट|ఖాతా)\b.{0,90}\b(?:blocked|suspended|frozen|closed|deactivated|disabled|बंद|ब्लॉक|నిలిపి|బ్లాక్)\b|\b(?:blocked|suspended|frozen|closed|deactivated|disabled|बंद|ब्लॉक|నిలిపి|బ్లాక్)\b.{0,90}\b(?:account|card|wallet|SIM|खाता|अकाउंट|ఖాతా)\b",
         "The message threatens an account or service restriction. Verify independently using the provider's official app or website.",
     )
     add(
         "Urgency or pressure",
-        r"\b(?:immediately|urgent(?:ly)?|right away|today|within\s+\d+\s*(?:minutes?|hours?|days?)|in\s+\d+\s*(?:minutes?|hours?)|last chance|act now|before\s+(?:midnight| today))\b",
+        r"\b(?:immediately|urgent(?:ly)?|right away|today|within\s+\d+\s*(?:minutes?|hours?|days?)|in\s+\d+\s*(?:minutes?|hours?)|last chance|act now|before\s+(?:midnight| today)|तुरंत|अभी|आज ही|आज|వెంటనే|ఇప్పుడే|ఈరోజే|ఈ రోజు)\b",
         "The message uses time pressure to encourage a quick decision without independent verification.",
     )
     add(
         "KYC verification pressure",
-        r"(?:\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\b.{0,55}\bKYC\b|\bKYC\b.{0,55}\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\b|\bKYC\b.{0,80}\b(?:blocked|suspended|freeze|deactivate)\b)",
+        r"(?:\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\b.{0,55}\bKYC\b|\bKYC\b.{0,55}\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\b|\bKYC\b.{0,80}\b(?:blocked|suspended|freeze|deactivate)\b|KYC.{0,55}(?:पूरा|अपडेट|सत्यापन|చేయండి|పూర్తి|నవీకరించండి))",
         "The message uses KYC as a reason to prompt account action. Check KYC status only inside the institution's official app or branch.",
     )
     add(
