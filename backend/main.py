@@ -101,72 +101,72 @@ def detect_rule_based_tactics(message: str) -> list[Tactic]:
 
     add(
         "Account blocking threat",
-        r"\\b(?:account|bank account|card|wallet|SIM)\\b.{0,90}\\b(?:blocked|suspended|frozen|closed|deactivated|disabled)\\b|\\b(?:blocked|suspended|frozen|closed|deactivated|disabled)\\b.{0,90}\\b(?:account|card|wallet|SIM)\\b",
+        r"\b(?:account|bank account|card|wallet|SIM)\b.{0,90}\b(?:blocked|suspended|frozen|closed|deactivated|disabled)\b|\b(?:blocked|suspended|frozen|closed|deactivated|disabled)\b.{0,90}\b(?:account|card|wallet|SIM)\b",
         "The message threatens an account or service restriction. Verify independently using the provider's official app or website.",
     )
     add(
         "Urgency or pressure",
-        r"\\b(?:immediately|urgent(?:ly)?|right away|today|within\\s+\\d+\\s*(?:minutes?|hours?|days?)|in\\s+\\d+\\s*(?:minutes?|hours?)|last chance|act now|before\\s+(?:midnight| today))\\b",
+        r"\b(?:immediately|urgent(?:ly)?|right away|today|within\s+\d+\s*(?:minutes?|hours?|days?)|in\s+\d+\s*(?:minutes?|hours?)|last chance|act now|before\s+(?:midnight| today))\b",
         "The message uses time pressure to encourage a quick decision without independent verification.",
     )
     add(
         "KYC verification pressure",
-        r"(?:\\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\\b.{0,55}\\bKYC\\b|\\bKYC\\b.{0,55}\\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\\b|\\bKYC\\b.{0,80}\\b(?:blocked|suspended|freeze|deactivate)\\b)",
+        r"(?:\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\b.{0,55}\bKYC\b|\bKYC\b.{0,55}\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\b|\bKYC\b.{0,80}\b(?:blocked|suspended|freeze|deactivate)\b)",
         "The message uses KYC as a reason to prompt account action. Check KYC status only inside the institution's official app or branch.",
     )
     add(
         "Financial institution impersonation",
-        r"\\b(?:SBI|State Bank of India|HDFC|ICICI|Axis Bank|Kotak|Paytm Payments Bank|RBI|Reserve Bank of India)\\b",
+        r"\b(?:SBI|State Bank of India|HDFC|ICICI|Axis Bank|Kotak|Paytm Payments Bank|RBI|Reserve Bank of India)\b",
         "The message invokes a financial institution or regulator. A name alone does not authenticate the sender.",
     )
     add(
         "Government or authority impersonation",
-        r"\\b(?:police|CBI|ED|income tax department|customs|court|government officer|Aadhaar department)\\b",
+        r"\b(?:police|CBI|ED|income tax department|customs|court|government officer|Aadhaar department)\b",
         "The message invokes an authority. Verify through independently located official channels; do not use contact details in the message.",
     )
     add(
         "Suspicious link",
-        r"https?://[^\\s<>]+|\\bwww\\.[^\\s<>]+",
+        r"https?://[^\s<>]+|\bwww\.[^\s<>]+",
         "The message contains a URL. Do not open unexpected links; visit the organisation through its known official app or website.",
     )
     add(
         "Link-based action request",
-        r"\\b(?:click|open|tap|use|visit)\\b.{0,45}\\b(?:this|the)\\s+link\\b|\\blink\\b.{0,45}\\b(?:verify|update|claim|receive|complete|continue)\\b",
+        r"\b(?:click|open|tap|use|visit)\b.{0,45}\b(?:this|the)\s+link\b|\blink\b.{0,45}\b(?:verify|update|claim|receive|complete|continue)\b",
         "The message directs the recipient to act through a link, but the link itself has not been verified.",
     )
     add(
         "Request for sensitive information",
-        r"\\b(?:OTP|one[- ]time password|PIN|password|CVV|card number|Aadhaar number|PAN number|UPI PIN|banking credentials)\\b",
+        r"\b(?:OTP|one[- ]time password|PIN|password|CVV|card number|Aadhaar number|PAN number|UPI PIN|banking credentials)\b",
         "The message refers to sensitive credentials or identity data. Never share OTPs, PINs, passwords or CVV codes.",
     )
     add(
         "Payment or money transfer request",
-        r"\\b(?:pay|payment|transfer|send|deposit|UPI|collect request|processing fee|registration fee|advance fee)\\b.{0,70}\\b(?:now|immediately|urgent|fee|deposit|account|QR|UPI|refund|prize|job|loan)\\b|\\b(?:send|transfer|pay)\\s+(?:the\\s+)?(?:money|amount|funds)\\b",
+        r"\b(?:pay|payment|transfer|send|deposit|UPI|collect request|processing fee|registration fee|advance fee)\b.{0,70}\b(?:now|immediately|urgent|fee|deposit|account|QR|UPI|refund|prize|job|loan)\b|\b(?:send|transfer|pay)\s+(?:the\s+)?(?:money|amount|funds)\b",
         "The message asks for money or a transfer. Independently verify the recipient and purpose before paying.",
     )
     add(
         "Prize or lottery bait",
-        r"\\b(?:you have won|winner|lottery|prize money|cash prize|lucky draw|claim your reward)\\b",
+        r"\b(?:you have won|winner|lottery|prize money|cash prize|lucky draw|claim your reward)\b",
         "Unexpected prizes can be used to obtain fees or personal information. Do not pay to claim an unsolicited reward.",
     )
     add(
         "Job or task scam indicator",
-        r"\\b(?:work from home|part[- ]time job|daily income|earn \\d+|task completion|like and subscribe|recharge to earn|job offer)\\b",
+        r"\b(?:work from home|part[- ]time job|daily income|earn \d+|task completion|like and subscribe|recharge to earn|job offer)\b",
         "The message advertises earnings or tasks. Be cautious of requests to deposit money to unlock tasks or withdraw earnings.",
     )
     add(
         "Loan or refund bait",
-        r"\\b(?:instant loan|loan approved|loan processing|refund pending|refund released|cashback pending|claim refund)\\b",
+        r"\b(?:instant loan|loan approved|loan processing|refund pending|refund released|cashback pending|claim refund)\b",
         "The message uses a loan or refund claim that may be designed to collect fees or financial details. Verify with the provider directly.",
     )
     add(
         "Remote access or screen-sharing request",
-        r"\\b(?:AnyDesk|TeamViewer|QuickSupport|remote access|screen sharing|share your screen|install this app)\\b",
+        r"\b(?:AnyDesk|TeamViewer|QuickSupport|remote access|screen sharing|share your screen|install this app)\b",
         "The message requests remote access or screen sharing, which can expose banking activity and credentials.",
     )
     add(
         "Threat or intimidation",
-        r"\\b(?:arrest warrant|legal action|police case|account will be seized|fine will be imposed|pay or face|disconnect your SIM)\\b",
+        r"\b(?:arrest warrant|legal action|police case|account will be seized|fine will be imposed|pay or face|disconnect your SIM)\b",
         "The message uses threats or intimidation to force action. Confirm claims with the relevant organisation through official channels.",
     )
     return found
