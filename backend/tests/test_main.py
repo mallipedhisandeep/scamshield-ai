@@ -78,7 +78,7 @@ def test_analysis_with_warning_tactic_cannot_have_zero_score():
         "recommended_actions": ["Verify through the bank's official channel."],
         "disclaimer": "Automated assessment; not proof."
     })
-    assert result.risk_score == 10
+    assert result.risk_score == 20
     assert result.risk_level == "low"
 
 
@@ -118,3 +118,54 @@ def test_speak_warning_rejects_empty_text():
         "language": "English",
     })
     assert response.status_code == 422
+
+
+
+def test_detects_kyc_account_blocking_urgency_and_link_request():
+    message = (
+        "Your bank account will be blocked today. Complete your KYC immediately "
+        "using this link to avoid losing access."
+    )
+    findings = main.detect_rule_based_tactics(message)
+    names = {item.name for item in findings}
+    assert "Account blocking threat" in names
+    assert "Urgency or pressure" in names
+    assert "KYC verification pressure" in names
+    assert "Link-based action request" in names
+
+
+def test_high_signal_message_gets_consistent_elevated_risk():
+    message = (
+        "Your bank account will be blocked today. Complete your KYC immediately "
+        "using this link to avoid losing access."
+    )
+    findings = main.detect_rule_based_tactics(message)
+    result = main.Analysis.model_validate({
+        "risk_score": 15,
+        "risk_level": "low",
+        "summary": "KYC and account warning.",
+        "detected_tactics": [item.model_dump() for item in findings],
+        "recommended_actions": ["Do not open the link. Verify in your bank's official app."],
+        "disclaimer": "Automated assessment; not proof."
+    })
+    assert result.risk_score >= 70
+    assert result.risk_level == "high"
+
+
+def test_detects_credential_and_remote_access_requests():
+    message = "Your refund is pending. Share your OTP and install AnyDesk for verification."
+    names = {item.name for item in main.detect_rule_based_tactics(message)}
+    assert "Request for sensitive information" in names
+    assert "Remote access or screen-sharing request" in names
+    assert "Loan or refund bait" in names
+
+
+def test_genuine_bank_notice_without_pressure_is_not_auto_flagged():
+    message = (
+        "Your monthly bank statement is available in the mobile app. "
+        "Open the app you normally use to review your transactions."
+    )
+    names = {item.name for item in main.detect_rule_based_tactics(message)}
+    assert "Account blocking threat" not in names
+    assert "Urgency or pressure" not in names
+    assert "KYC verification pressure" not in names
