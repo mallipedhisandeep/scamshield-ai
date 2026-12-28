@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "./lib/AuthContext.jsx";
+import ProfileSettings from "./ProfileSettings.jsx";
 import { supabase } from "./lib/supabase";
 import {
   ShieldCheck,
@@ -23,6 +24,7 @@ export default function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [historyItems, setHistoryItems] = useState([]);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [historyError, setHistoryError] = useState("");
   const [message, setMessage] = useState("");
   const [language, setLanguage] = useState("English");
@@ -212,11 +214,13 @@ async function readScreenshot() {
           {accountOpen && <div className="account-menu">
             <div className="account-email">{user.email}</div>
             <button onClick={async () => { setHistoryOpen(true); setAccountOpen(false); await loadHistory(); }}><History size={16} /> Analysis history</button>
+            <button onClick={() => { setProfileOpen(true); setAccountOpen(false); }}><UserRound size={16} /> Profile settings</button>
             <button onClick={() => supabase.auth.signOut()}><LogOut size={16} /> Sign out</button>
           </div>}
         </div>
       </header>
 
+      {profileOpen && <ProfileSettings user={user} onClose={() => setProfileOpen(false)} />}
       {historyOpen && <div className="history-overlay" onClick={() => setHistoryOpen(false)}>
         <section className="history-drawer" onClick={event => event.stopPropagation()}>
           <div className="history-heading"><div><div className="step-label">YOUR ACCOUNT</div><h2>Analysis history</h2></div><button aria-label="Close history" onClick={() => setHistoryOpen(false)}>×</button></div>
