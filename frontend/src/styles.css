@@ -711,3 +711,174 @@ body{
   box-shadow:0 5px 18px rgba(30,45,70,.07),inset 0 1px #fff;
 }
 .step-label{color:#64748b}
+
+
+/* SOFT FROSTED GLASS LIGHT THEME — preserve blue accents */
+html,body,#root{background:#edf1f7}
+body{
+  background:
+    radial-gradient(ellipse at 14% 0%,rgba(219,231,249,.72),transparent 42%),
+    radial-gradient(ellipse at 88% 20%,rgba(229,234,247,.7),transparent 38%),
+    linear-gradient(135deg,#eef2f8 0%,#e7ecf4 48%,#f2f4f8 100%);
+}
+.app-shell:before{
+  opacity:.22;
+  background-image:
+    linear-gradient(rgba(94,112,140,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(94,112,140,.045) 1px,transparent 1px);
+}
+.topbar{
+  background:rgba(248,250,253,.78);
+  border-bottom:1px solid rgba(133,151,179,.22);
+  box-shadow:0 8px 28px rgba(35,52,80,.07),inset 0 1px rgba(255,255,255,.9);
+  backdrop-filter:blur(22px) saturate(145%);
+}
+.brand{color:#18243a}
+.brand-accent{
+  background:linear-gradient(100deg,#398bff,#315bd6 58%,#8065d9);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.top-pill{
+  color:#34445e;
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(138,157,188,.28);
+  box-shadow:0 4px 16px rgba(37,57,89,.06),inset 0 1px #fff;
+}
+.top-pill .live-dot{background:#398bff;box-shadow:0 0 0 4px rgba(57,139,255,.12),0 0 12px rgba(57,139,255,.42)}
+.hero h1{color:#182235;text-shadow:none}
+.hero h1 span{
+  background:linear-gradient(100deg,#347ff0 0%,#566bd8 52%,#8b6ad7 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:none;
+}
+.hero-copy{color:#65738a}
+.eyebrow{
+  color:#53617a;
+  background:rgba(255,255,255,.66);
+  border:1px solid rgba(143,161,190,.3);
+  box-shadow:0 5px 18px rgba(35,52,80,.05),inset 0 1px #fff;
+  backdrop-filter:blur(14px);
+}
+.step-label{color:#657b9c}
+.input-card,.result-card{
+  color:#26344a;
+  background:rgba(255,255,255,.48);
+  border:1px solid rgba(255,255,255,.78);
+  box-shadow:0 18px 55px rgba(45,62,91,.10),inset 0 1px rgba(255,255,255,.9);
+  backdrop-filter:blur(24px) saturate(145%);
+}
+.input-card:before,.result-card:before{
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),rgba(104,151,225,.24),transparent);
+}
+.input-card h2,.result-card h2,.report-section h3{color:#1d2a40}
+.input-card>label{color:#53627a}
+.input-icon{
+  color:#398bff;
+  background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(222,235,255,.72));
+  border:1px solid rgba(104,157,238,.3);
+  box-shadow:0 7px 20px rgba(48,105,193,.09),inset 0 1px #fff;
+}
+textarea{
+  color:#24324a;
+  background:rgba(255,255,255,.62);
+  border:1px solid rgba(144,162,192,.3);
+  box-shadow:inset 0 1px 5px rgba(39,58,91,.035);
+}
+textarea::placeholder{color:#8793a7}
+textarea:focus{
+  color:#1e2b41;background:rgba(255,255,255,.84);
+  border-color:rgba(67,137,238,.62);
+  box-shadow:0 0 0 4px rgba(67,137,238,.10);
+}
+.textarea-footer{color:#8390a4}
+.text-button{color:#347de8}
+.language-control{color:#52627a}
+.language-control select{
+  color:#263750;
+  background:rgba(255,255,255,.72);
+  border:1px solid rgba(133,157,192,.35);
+  box-shadow:inset 0 1px #fff;
+}
+.language-control select option{background:#fff;color:#263750}
+.privacy-note{color:#748198}
+.privacy-note svg{color:#438cf0}
+.image-upload,.audio-upload{
+  background:rgba(255,255,255,.34);
+  border:1px solid rgba(255,255,255,.72);
+  box-shadow:inset 0 1px rgba(255,255,255,.8);
+  backdrop-filter:blur(16px);
+}
+.audio-heading strong{color:#26354c}
+.audio-heading p,.image-hint{color:#718097}
+.selected-audio{color:#52627a}
+.audio-upload input[type=file],.image-upload input[type=file]{color:#586780}
+.audio-upload input[type=file]::file-selector-button,.image-upload input[type=file]::file-selector-button{
+  color:#eaf2ff;
+  background:linear-gradient(120deg,#398bff,#315fd4);
+  border:1px solid rgba(62,124,224,.45);
+  box-shadow:0 4px 12px rgba(44,102,198,.16),inset 0 1px rgba(255,255,255,.3);
+}
+.transcribe-button,.voice-warning .transcribe-button{
+  color:#2869c8;
+  background:rgba(231,241,255,.72);
+  border:1px solid rgba(93,148,230,.32);
+  box-shadow:0 4px 14px rgba(46,102,183,.07),inset 0 1px #fff;
+}
+.transcribe-button:hover:not(:disabled),.voice-warning .transcribe-button:hover:not(:disabled){
+  color:#174fa7;background:rgba(215,232,255,.9);
+}
+.transcribe-button svg{color:#347fe9}
+.empty-state h2{color:#1d2a40}
+.empty-state p{color:#68768d}
+.empty-icon{
+  color:#347ff0;
+  background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(218,233,255,.76));
+  border:1px solid rgba(112,160,232,.34);
+  box-shadow:0 12px 28px rgba(52,112,201,.10),inset 0 1px #fff;
+}
+.empty-tags span{
+  color:#566783;background:rgba(255,255,255,.52);
+  border:1px solid rgba(145,163,192,.24);
+}
+.report-top h2{color:#1d2a40}
+.risk-badge.low{color:#2467a9;background:rgba(219,237,255,.72);border-color:rgba(103,158,224,.3)}
+.score-panel.low{
+  background:rgba(226,239,255,.62);
+  border-color:rgba(117,164,225,.32);
+}
+.score-label{color:#5d6d86}
+.score-number{color:#1e2d44}
+.score-number small{color:#728098}
+.score-symbol{color:#477fd0}
+.summary{color:#53627a}
+.report-section{border-top-color:rgba(121,143,177,.22)}
+.tactic{
+  background:rgba(255,247,232,.72);
+  border:1px solid rgba(218,177,104,.3);
+}
+.tactic-title{color:#9a681b}
+.tactic blockquote{color:#4b5669;border-left-color:#d2a24d}
+.tactic p{color:#69758a}
+.actions li,.no-signs{color:#52627a}
+.actions svg,.no-signs svg{color:#398bff}
+.disclaimer{
+  color:#69778d;background:rgba(255,255,255,.48);
+  border:1px solid rgba(145,163,192,.22);
+}
+.voice-warning{
+  background:rgba(255,255,255,.4);
+  border-color:rgba(145,163,192,.25);
+}
+.voice-player{filter:none}
+.transcript-box{
+  background:rgba(229,240,255,.72);
+  border:1px solid rgba(112,160,232,.28);
+}
+.transcript-box strong{color:#285eaa}
+.transcript-box p{color:#40516b}
+.transcript-box span{color:#697b96}
+.screenshot-preview{background:rgba(255,255,255,.65);border-color:rgba(133,157,192,.32)}
+footer{color:#8490a3;border-top-color:rgba(133,151,179,.22)}
+@media(max-width:850px){
+  .input-card,.result-card{background:rgba(255,255,255,.58)}
+}
