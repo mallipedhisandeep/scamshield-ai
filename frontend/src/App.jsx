@@ -25,10 +25,13 @@ export default function App() {
   const [imageFile, setImageFile] = useState(null);
   const [parsingImage, setParsingImage] = useState(false);
   const [imagePreview, setImagePreview] = useState("");
+  const [speaking, setSpeaking] = useState(false);
+  const [audioUrl, setAudioUrl] = useState("");
 
   async function analyze() {
     setError("");
     setResult(null);
+    setAudioUrl("");
     if (message.trim().length < 10) {
       setError("Paste a message with at least 10 characters to analyse.");
       return;
@@ -49,6 +52,55 @@ export default function App() {
       setLoading(false);
     }
   }
+
+
+async function generateVoiceWarning() {
+  if (!result) return;
+  setError("");
+  setSpeaking(true);
+  setAudioUrl("");
+  try {
+    const levelText = result.risk_level === "high" ? "High risk" : result.risk_level === "medium" ? "Medium risk" : "Low risk";
+    const localizedIntro = {
+      English: `ScamShield assessment. ${levelText}. `,
+      Telugu: result.risk_level === "high"
+        ? "స్కామ్‌షీల్డ్ హెచ్చరిక. ప్రమాద స్థాయి ఎక్కువగా ఉంది. "
+        : result.risk_level === "medium"
+          ? "స్కామ్‌షీల్డ్ హెచ్చరిక. మధ్యస్థ ప్రమాద సూచనలు ఉన్నాయి. "
+          : "స్కామ్‌షీల్డ్ సమాచారం. తక్కువ ప్రమాద సూచనలు గుర్తించబడ్డాయి. ",
+      Hindi: result.risk_level === "high"
+        ? "स्कैमशील्ड चेतावनी। जोखिम का स्तर अधिक है। "
+        : result.risk_level === "medium"
+          ? "स्कैमशील्ड चेतावनी। मध्यम जोखिम के संकेत हैं। "
+          : "स्कैमशील्ड जानकारी। कम जोखिम के संकेत मिले हैं। ",
+    };
+    const safetyMessage = {
+      English: "Do not click suspicious links or share OTPs, passwords, PINs or banking details. Verify directly through the official bank app or website.",
+      Telugu: "అనుమానాస్పద లింక్‌లను తెరవవద్దు. OTPలు, పాస్‌వర్డ్‌లు, PINలు లేదా బ్యాంకింగ్ వివరాలను ఎవరికీ చెప్పవద్దు. బ్యాంక్ అధికారిక యాప్ లేదా వెబ్‌సైట్ ద్వారా మాత్రమే నిర్ధారించుకోండి.",
+      Hindi: "संदिग्ध लिंक न खोलें। OTP, पासवर्ड, PIN या बैंकिंग जानकारी किसी के साथ साझा न करें। केवल बैंक के आधिकारिक ऐप या वेबसाइट से पुष्टि करें।",
+    };
+    const actions = (result.recommended_actions || []).slice(0, 3).join(". ");
+    const speechText = `${localizedIntro[language]}${safetyMessage[language]} ${actions}`.slice(0, 2450);
+    const response = await fetch(`${API_BASE}/api/speak-warning`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: speechText, language }),
+    });
+    if (!response.ok) {
+      let detail = "Could not generate the spoken warning.";
+      try { const data = await response.json(); detail = data.detail || detail; } catch {}
+      throw new Error(detail);
+    }
+    const blob = await response.blob();
+    const nextUrl = URL.createObjectURL(blob);
+    setAudioUrl(nextUrl);
+  } catch (err) {
+    setError(err.message || "Could not generate the spoken warning.");
+  } finally {
+    setSpeaking(false);
+  }
+}
+
 
 
 async function transcribeAudio() {
@@ -242,6 +294,13 @@ async function readScreenshot() {
               <div className="report-top"><div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>Analysis complete</h2></div><span className={`risk-badge ${level}`}>{level} risk</span></div>
               <div className={`score-panel ${level}`}><div><span className="score-label">HEURISTIC RISK SCORE</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
               <p className="summary">{result.summary}</p>
+              <div className="voice-warning">
+                <button className="transcribe-button" onClick={generateVoiceWarning} disabled={speaking}>
+                  {speaking ? <><LoaderCircle className="spin" size={17} /> Creating voice warning...</> : <><AudioLines size={17} /> Listen to safety warning</>}
+                </button>
+                {audioUrl && <audio className="voice-player" controls preload="none" src={audioUrl}>Your browser does not support audio playback.</audio>}
+                <p className="image-hint">Spoken warning in {language}, powered by Sarvam Bulbul.</p>
+              </div>
               <div className="report-section"><h3>Warning signs found</h3>
                 {result.detected_tactics?.length ? result.detected_tactics.map((t, i) => <div className="tactic" key={i}><div className="tactic-title"><AlertTriangle size={16} />{t.name}</div><blockquote>“{t.evidence}”</blockquote><p>{t.explanation}</p></div>) : <div className="no-signs"><CheckCircle2 size={17} /> No clear scam tactic was identified in this text. Stay cautious.</div>}
               </div>
