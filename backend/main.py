@@ -59,21 +59,23 @@ class Analysis(BaseModel):
 
     @model_validator(mode="after")
     def keep_score_and_findings_consistent(self):
-        # The model's score is advisory. Apply a deterministic minimum based on
-        # the warning signs it actually returned, then derive the label from score.
-        tactic_names = " ".join(t.name.lower() for t in self.detected_tactics)
-        severity_floor = 0
-        if any(term in tactic_names for term in ("credential", "otp", "password", "pin", "sensitive information", "payment", "advance fee", "money transfer")):
-            severity_floor += 40
-        if any(term in tactic_names for term in ("suspicious link", "malicious link", "phishing link", "unsafe url")):
-            severity_floor += 30
-        if any(term in tactic_names for term in ("impersonation", "brand impersonation", "authority impersonation")):
-            severity_floor += 25
-        if any(term in tactic_names for term in ("urgency", "pressure", "threat", "account suspension")):
-            severity_floor += 15
-        if self.detected_tactics and severity_floor == 0:
-            severity_floor = min(20, 10 * len(self.detected_tactics))
-        self.risk_score = max(self.risk_score, min(severity_floor, 95))
+        # The model score is advisory. Apply a conservative deterministic floor
+        # for distinct evidence categories, then derive the label from the score.
+        names = " ".join(t.name.lower() for t in self.detected_tactics)
+        floor = 0
+        groups = [
+            (("otp", "credential", "password", "pin", "cvv", "sensitive information", "payment demand", "money transfer", "advance fee"), 40),
+            (("suspicious link", "phishing link", "malicious link", "unsafe url", "link-based action"), 25),
+            (("impersonation", "fake bank", "government impersonation", "delivery impersonation"), 20),
+            (("account blocking", "account suspension", "threat", "urgency", "pressure", "immediate action"), 20),
+            (("kyc", "remote access", "screen sharing", "install app", "prize", "job fee", "loan fee", "refund"), 15),
+        ]
+        for terms, weight in groups:
+            if any(term in names for term in terms):
+                floor += weight
+        if self.detected_tactics and floor == 0:
+            floor = min(20, 10 * len(self.detected_tactics))
+        self.risk_score = max(self.risk_score, min(floor, 95))
         if self.risk_score <= 29:
             self.risk_level = "low"
         elif self.risk_score <= 69:
@@ -84,46 +86,90 @@ class Analysis(BaseModel):
 
 
 def detect_rule_based_tactics(message: str) -> list[Tactic]:
-    """Catch high-signal fraud indicators even when the language model misses them."""
+    """Detect common scam patterns as supporting signals, not proof of fraud."""
     text = message.strip()
     found: list[Tactic] = []
 
     def add(name: str, pattern: str, explanation: str):
-        match = re.search(pattern, text, flags=re.IGNORECASE)
+        match = re.search(pattern, text, flags=re.IGNORECASE | re.DOTALL)
         if match and not any(item.name == name for item in found):
             found.append(Tactic(
                 name=name,
-                evidence=match.group(0).strip(),
+                evidence=match.group(0).strip()[:240],
                 explanation=explanation,
             ))
 
     add(
+        "Account blocking threat",
+        r"\\b(?:account|bank account|card|wallet|SIM)\\b.{0,90}\\b(?:blocked|suspended|frozen|closed|deactivated|disabled)\\b|\\b(?:blocked|suspended|frozen|closed|deactivated|disabled)\\b.{0,90}\\b(?:account|card|wallet|SIM)\\b",
+        "The message threatens an account or service restriction. Verify independently using the provider's official app or website.",
+    )
+    add(
         "Urgency or pressure",
-        r"(?:blocked|suspended|deactivated|closed|frozen).{0,70}(?:within|in|after)\s+\\d+\s*(?:hours?|days?)|(?:within|in)\s+\\d+\s*(?:hours?|days?).{0,70}(?:blocked|suspended|deactivated|KYC)",
-        "The message threatens a time-limited account consequence to pressure the recipient into acting quickly.",
+        r"\\b(?:immediately|urgent(?:ly)?|right away|today|within\\s+\\d+\\s*(?:minutes?|hours?|days?)|in\\s+\\d+\\s*(?:minutes?|hours?)|last chance|act now|before\\s+(?:midnight| today))\\b",
+        "The message uses time pressure to encourage a quick decision without independent verification.",
     )
     add(
         "KYC verification pressure",
-        r"(?:incomplete|expired|pending|update|verify|complete).{0,45}KYC|KYC.{0,45}(?:incomplete|expired|pending|update|verify|complete)",
-        "The message uses KYC verification as a reason to prompt an urgent account action. Verify requests only through the bank's official app or website.",
+        r"(?:\\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\\b.{0,55}\\bKYC\\b|\\bKYC\\b.{0,55}\\b(?:incomplete|expired|pending|update|verify|complete|re-?verify)\\b|\\bKYC\\b.{0,80}\\b(?:blocked|suspended|freeze|deactivate)\\b)",
+        "The message uses KYC as a reason to prompt account action. Check KYC status only inside the institution's official app or branch.",
     )
     add(
         "Financial institution impersonation",
-        r"\b(?:SBI|State Bank of India|HDFC|ICICI|Axis Bank|Kotak|Paytm Payments Bank)\b",
-        "The message invokes a financial institution's name. A name or logo alone does not authenticate the sender.",
+        r"\\b(?:SBI|State Bank of India|HDFC|ICICI|Axis Bank|Kotak|Paytm Payments Bank|RBI|Reserve Bank of India)\\b",
+        "The message invokes a financial institution or regulator. A name alone does not authenticate the sender.",
+    )
+    add(
+        "Government or authority impersonation",
+        r"\\b(?:police|CBI|ED|income tax department|customs|court|government officer|Aadhaar department)\\b",
+        "The message invokes an authority. Verify through independently located official channels; do not use contact details in the message.",
     )
     add(
         "Suspicious link",
-        r"https?://[^\s<>]+|\bwww\\.[^\s<>]+",
-        "The message contains a link in an unsolicited account-warning context. Do not open it; navigate to the bank's official app or type its known website yourself.",
+        r"https?://[^\\s<>]+|\\bwww\\.[^\\s<>]+",
+        "The message contains a URL. Do not open unexpected links; visit the organisation through its known official app or website.",
+    )
+    add(
+        "Link-based action request",
+        r"\\b(?:click|open|tap|use|visit)\\b.{0,45}\\b(?:this|the)\\s+link\\b|\\blink\\b.{0,45}\\b(?:verify|update|claim|receive|complete|continue)\\b",
+        "The message directs the recipient to act through a link, but the link itself has not been verified.",
     )
     add(
         "Request for sensitive information",
-        r"\b(?:OTP|one[- ]time password|PIN|password|CVV|card number|Aadhaar number)\b",
-        "The message refers to sensitive credentials or identity information. Never share OTPs, PINs or passwords through a message link.",
+        r"\\b(?:OTP|one[- ]time password|PIN|password|CVV|card number|Aadhaar number|PAN number|UPI PIN|banking credentials)\\b",
+        "The message refers to sensitive credentials or identity data. Never share OTPs, PINs, passwords or CVV codes.",
+    )
+    add(
+        "Payment or money transfer request",
+        r"\\b(?:pay|payment|transfer|send|deposit|UPI|collect request|processing fee|registration fee|advance fee)\\b.{0,70}\\b(?:now|immediately|urgent|fee|deposit|account|QR|UPI|refund|prize|job|loan)\\b|\\b(?:send|transfer|pay)\\s+(?:the\\s+)?(?:money|amount|funds)\\b",
+        "The message asks for money or a transfer. Independently verify the recipient and purpose before paying.",
+    )
+    add(
+        "Prize or lottery bait",
+        r"\\b(?:you have won|winner|lottery|prize money|cash prize|lucky draw|claim your reward)\\b",
+        "Unexpected prizes can be used to obtain fees or personal information. Do not pay to claim an unsolicited reward.",
+    )
+    add(
+        "Job or task scam indicator",
+        r"\\b(?:work from home|part[- ]time job|daily income|earn \\d+|task completion|like and subscribe|recharge to earn|job offer)\\b",
+        "The message advertises earnings or tasks. Be cautious of requests to deposit money to unlock tasks or withdraw earnings.",
+    )
+    add(
+        "Loan or refund bait",
+        r"\\b(?:instant loan|loan approved|loan processing|refund pending|refund released|cashback pending|claim refund)\\b",
+        "The message uses a loan or refund claim that may be designed to collect fees or financial details. Verify with the provider directly.",
+    )
+    add(
+        "Remote access or screen-sharing request",
+        r"\\b(?:AnyDesk|TeamViewer|QuickSupport|remote access|screen sharing|share your screen|install this app)\\b",
+        "The message requests remote access or screen sharing, which can expose banking activity and credentials.",
+    )
+    add(
+        "Threat or intimidation",
+        r"\\b(?:arrest warrant|legal action|police case|account will be seized|fine will be imposed|pay or face|disconnect your SIM)\\b",
+        "The message uses threats or intimidation to force action. Confirm claims with the relevant organisation through official channels.",
     )
     return found
-
 
 def extract_json(content: str) -> dict:
     """Parse JSON even if the model wraps it in a Markdown code fence."""
