@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 import re
@@ -6,7 +7,7 @@ from typing import Literal
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, UploadFile, File, Form
+from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, model_validator
 
@@ -34,6 +35,11 @@ app.add_middleware(
 
 class AnalyzeRequest(BaseModel):
     text: str = Field(min_length=10, max_length=8000)
+    language: Literal["English", "Telugu", "Hindi"] = "English"
+
+
+class SpeakWarningRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2500)
     language: Literal["English", "Telugu", "Hindi"] = "English"
 
 
@@ -384,3 +390,65 @@ async def transcribe_audio(file: UploadFile = File(...)):
         raise HTTPException(status_code=504, detail="Audio transcription timed out. Please try again.")
     except httpx.HTTPError:
         raise HTTPException(status_code=502, detail="Could not connect to Sarvam transcription service.")
+
+
+
+@app.post("/api/speak-warning")
+async def speak_warning(payload: SpeakWarningRequest):
+    """Generate a spoken safety warning using Sarvam Bulbul text-to-speech."""
+    if not SARVAM_API_KEY:
+        raise HTTPException(status_code=503, detail="Sarvam API key is not configured on the backend.")
+
+    language_settings = {
+        "English": {"language_code": "en-IN", "speaker": "ishita"},
+        "Telugu": {"language_code": "te-IN", "speaker": "neha"},
+        "Hindi": {"language_code": "hi-IN", "speaker": "priya"},
+    }
+    selected = language_settings[payload.language]
+    request_body = {
+        "text": payload.text.strip(),
+        "model": "bulbul:v3",
+        "language_code": selected["language_code"],
+        "speaker": selected["speaker"],
+        "pace": 0.95,
+        "loudness": 1.0,
+        "output_audio_codec": "wav",
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            response = await client.post(
+                "https://api.sarvam.ai/text-to-speech",
+                headers={
+                    "api-subscription-key": SARVAM_API_KEY,
+                    "Content-Type": "application/json",
+                },
+                json=request_body,
+            )
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="Voice warning generation timed out. Please try again.")
+    except httpx.HTTPError:
+        raise HTTPException(status_code=502, detail="Could not connect to Sarvam voice generation.")
+
+    if response.status_code >= 400:
+        raise HTTPException(status_code=502, detail=f"Sarvam voice generation failed (HTTP {response.status_code}).")
+
+    try:
+        data = response.json()
+        audios = data.get("audios") or []
+        if not audios or not isinstance(audios[0], str):
+            raise ValueError("Missing audio")
+        audio_bytes = base64.b64decode(audios[0], validate=True)
+        if not audio_bytes:
+            raise ValueError("Empty audio")
+    except (ValueError, TypeError, KeyError):
+        raise HTTPException(status_code=502, detail="Sarvam returned an invalid audio response.")
+
+    return Response(
+        content=audio_bytes,
+        media_type="audio/wav",
+        headers={
+            "Cache-Control": "no-store",
+            "X-TTS-Model": "bulbul:v3",
+        },
+    )
