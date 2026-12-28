@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useAuth } from "./lib/AuthContext.jsx";
+import { supabase } from "./lib/supabase";
 import {
   ShieldCheck,
   ScanSearch,
@@ -7,13 +9,21 @@ import {
   LoaderCircle,
   Languages,
   Sparkles,
-  AudioLines
+  AudioLines,
+  UserRound,
+  LogOut,
+  History
 } from "lucide-react";
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
 const example = "Dear customer, your bank KYC has expired. Your account will be blocked today. Click this link immediately and verify your Aadhaar and OTP.";
 
 export default function App() {
+  const { user } = useAuth();
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [historyItems, setHistoryItems] = useState([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyError, setHistoryError] = useState("");
   const [message, setMessage] = useState("");
   const [language, setLanguage] = useState("English");
   const [result, setResult] = useState(null);
@@ -27,6 +37,20 @@ export default function App() {
   const [imagePreview, setImagePreview] = useState("");
   const [speaking, setSpeaking] = useState(false);
   const [audioUrl, setAudioUrl] = useState("");
+
+  async function loadHistory() {
+    const { data, error } = await supabase.from("analysis_history")
+      .select("id,input_type,language,input_text,risk_score,risk_level,summary,created_at")
+      .order("created_at", { ascending: false }).limit(50);
+    if (error) setHistoryError(error.message);
+    else setHistoryItems(data || []);
+  }
+
+  async function deleteHistoryItem(id) {
+    const { error } = await supabase.from("analysis_history").delete().eq("id", id);
+    if (error) setHistoryError(error.message);
+    else setHistoryItems(items => items.filter(item => item.id !== id));
+  }
 
   async function analyze() {
     setError("");
@@ -46,6 +70,13 @@ export default function App() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Analysis failed. Please try again.");
       setResult(data);
+      const inputType = audioFile ? "audio" : imageFile ? "image" : "text";
+      const { error: saveError } = await supabase.from("analysis_history").insert({
+        user_id: user.id, input_type: inputType, language,
+        input_text: message.trim(), risk_score: data.risk_score,
+        risk_level: data.risk_level, summary: data.summary, analysis_result: data
+      });
+      if (saveError) setError("Analysis completed, but saving to history failed: " + saveError.message);
     } catch (err) {
       setError(err.message || "Could not reach ScamShield. Is the backend running?");
     } finally {
@@ -175,9 +206,30 @@ async function readScreenshot() {
     <div className="app-shell">
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-icon"><ShieldCheck size={22} /></span><span>Scam<span className="brand-accent">Shield</span></span></a>
-        <span className="top-pill"><span className="live-dot" /> AI-powered protection</span>
+        <div className="account-area">
+          <span className="top-pill"><span className="live-dot" /> AI-powered protection</span>
+          <button className="account-button" onClick={() => setAccountOpen(!accountOpen)}><UserRound size={17} /><span>{user.user_metadata?.full_name || user.email?.split("@")[0] || "Account"}</span></button>
+          {accountOpen && <div className="account-menu">
+            <div className="account-email">{user.email}</div>
+            <button onClick={async () => { setHistoryOpen(true); setAccountOpen(false); await loadHistory(); }}><History size={16} /> Analysis history</button>
+            <button onClick={() => supabase.auth.signOut()}><LogOut size={16} /> Sign out</button>
+          </div>}
+        </div>
       </header>
 
+      {historyOpen && <div className="history-overlay" onClick={() => setHistoryOpen(false)}>
+        <section className="history-drawer" onClick={event => event.stopPropagation()}>
+          <div className="history-heading"><div><div className="step-label">YOUR ACCOUNT</div><h2>Analysis history</h2></div><button aria-label="Close history" onClick={() => setHistoryOpen(false)}>×</button></div>
+          {historyError && <p className="auth-message error">{historyError}</p>}
+          {historyItems.length === 0 ? <div className="history-empty"><History size={30} /><h3>No saved reports yet</h3><p>Your completed scam checks will appear here.</p></div> : <div className="history-list">
+            {historyItems.map(item => <article className="history-item" key={item.id}>
+              <div className="history-item-top"><span className={"risk-badge " + item.risk_level}>{item.risk_level} risk · {item.risk_score}/100</span><span>{new Date(item.created_at).toLocaleString()}</span></div>
+              <p>{item.summary || item.input_text || "Scam analysis"}</p>
+              <div className="history-item-bottom"><span>{item.input_type} · {item.language}</span><button onClick={() => deleteHistoryItem(item.id)}>Delete</button></div>
+            </article>)}
+          </div>}
+        </section>
+      </div>}
       <main className="main">
         <section className="hero">
           <div className="eyebrow"><Sparkles size={14} /> DIGITAL SAFETY, IN YOUR LANGUAGE</div>
