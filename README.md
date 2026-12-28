@@ -141,3 +141,32 @@ The audio transcript can then be analysed using the existing `POST /api/analyze`
 
 Audio transcription and scam analysis were demonstrated end to end using a fabricated English KYC scam-call recording. Broader language and audio-format testing remains ongoing.
 
+
+## Day 4 – Multilingual Voice Warning Testing
+
+ScamShield uses Sarvam Bulbul to generate spoken safety warnings in English, Telugu and Hindi.
+
+### Test cases
+
+| Test | What to verify | Status |
+|---|---|---|
+| English voice | Warning plays clearly in English | Pending |
+| Telugu voice | Telugu pronunciation and clarity | Pending |
+| Hindi voice | Hindi pronunciation and clarity | Pending |
+| Audio playback | Play, pause and regenerated audio work | Pending |
+| Error handling | Missing API key and backend errors are handled | Pending |
+| Text analysis | Existing scam analysis still works | Pending |
+| Audio transcription | Existing transcription still works | Pending |
+| Screenshot analysis | Screenshot extraction still works | Pending |
+
+### Testing procedure
+
+1. Select a language.
+2. Submit a suspicious test message.
+3. Wait for the safety report.
+4. Click **Listen to safety warning**.
+5. Check audio clarity and whether the warning communicates useful safety actions.
+6. Repeat in all supported languages.
+7. Record actual test results and issues.
+
+**Note:** Tests must be marked as passed only after successful execution.
