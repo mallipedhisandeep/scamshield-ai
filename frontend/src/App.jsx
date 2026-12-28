@@ -232,7 +232,7 @@ async function readScreenshot() {
               </button>
             </div>
             {error && <div className="error-box"><AlertTriangle size={17} />{error}</div>}
-            <p className="privacy-note"><ShieldCheck size={14} /> Day 1 prototype: avoid entering real personal, banking or confidential information.</p>
+            <p className="privacy-note"><ShieldCheck size={14} /> For your privacy, remove personal details before uploading messages, screenshots or recordings.</p>
           </div>
 
           <div className="result-card">
@@ -250,7 +250,7 @@ async function readScreenshot() {
             </div>}
           </div>
         </section>
-        <footer><span>SCAMSHIELD · DAY 1 PROTOTYPE</span><span>Think before you tap.</span></footer>
+        <footer><span>SCAMSHIELD · DIGITAL SAFETY</span><span>Pause before you pay.</span></footer>
       </main>
     </div>
   );
