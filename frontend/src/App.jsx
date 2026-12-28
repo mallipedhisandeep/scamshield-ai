@@ -175,7 +175,7 @@ async function readScreenshot() {
     <div className="app-shell">
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-icon"><ShieldCheck size={22} /></span><span>Scam<span className="brand-accent">Shield</span></span></a>
-        <span className="top-pill"><span className="live-dot" /> AI-powered protection</span>
+        <div className="top-actions"><span className="top-pill"><span className="live-dot" /> AI-powered protection</span><a className="demo-link" href="https://scamshield-ai-lovat-beta.vercel.app/" target="_blank" rel="noreferrer">Try live demo <span aria-hidden="true">↗</span></a></div>
       </header>
 
       <main className="main">
