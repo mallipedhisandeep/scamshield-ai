@@ -120,8 +120,8 @@ def test_elder_mode_slows_voice_and_adds_one_simple_instruction():
         text="ScamShield warning.", language="English", risk_level="high", elder_mode=True
     ))
     assert request["pace"] == 0.8
-    assert request["text"].count("Do not pay or share any codes.") == 1
-    assert "Call a family member you trust." in request["text"]
+    assert request["text"].count("Do not pay or share codes; call a family member you trust.") == 1
+    assert "call a family member you trust." in request["text"]
 
 
 def test_elder_mode_can_be_disabled_for_practice_call_transcripts():
