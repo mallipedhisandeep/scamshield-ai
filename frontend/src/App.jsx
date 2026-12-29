@@ -598,7 +598,7 @@ async function downloadPDFReport() {
       <aside className="app-sidebar">
         <a className="brand sidebar-brand" href="#" onClick={event => { event.preventDefault(); navigateTo("home"); }}><span className="brand-icon"><ShieldCheck size={22}/></span><span>Scam<span className="brand-accent">Shield</span></span></a>
         <div className="sidebar-label">WORKSPACE</div>
-        {[["home","Overview",LayoutDashboard],["text","Text Detection",FileText],["audio","Audio Analysis",AudioWaveform],["screenshot","Screenshot Analysis",ImageIcon],["ask","Ask It Out",MessageCircle],["report","I Got Scammed",ShieldAlert],["practice","Spot the Scam",ClipboardList],["history","Analysis History",History],["profile","Profile Settings",Settings]].map(([key,label,Icon]) => <button key={key} className={"sidebar-link " + (activePage === key ? "active" : "")} onClick={() => { if(key==="history"){navigateTo("history");setHistoryOpen(true);loadHistory();} else if(key==="profile"){navigateTo("profile");setProfileOpen(true);} else navigateTo(key); }}><Icon size={18}/><span>{label}</span>{activePage===key && <ChevronRight size={15}/>}</button>)}
+        {[["home","Overview",LayoutDashboard],["text","Text Detection",FileText],["audio","Audio Analysis",AudioWaveform],["screenshot","Screenshot Analysis",ImageIcon],["ask","Ask It Out",MessageCircle],["report","I Got Scammed",ShieldAlert],["practice","Spot the Scam",ClipboardList],["history","Analysis History",History],["profile","Profile Settings",Settings]].map(([key,label,Icon]) => <button key={key} className={"sidebar-link " + (activePage === key ? "active" : "")} onClick={() => { if(key==="history"){navigateTo("history");loadHistory();} else if(key==="profile"){navigateTo("profile");} else navigateTo(key); }}><Icon size={18}/><span>{label}</span>{activePage===key && <ChevronRight size={15}/>}</button>)}
         <div className="sidebar-bottom"><span className="sidebar-status-dot"/>Protection workspace</div>
       </aside>
       <div className="dashboard-main">
@@ -616,21 +616,20 @@ async function downloadPDFReport() {
         </div>
       </header>
 
-      {profileOpen && <ProfileSettings user={user} onClose={() => setProfileOpen(false)} />}
-      {historyOpen && <div className="history-overlay" onClick={() => setHistoryOpen(false)}>
-        <section className="history-drawer" onClick={event => event.stopPropagation()}>
-          <div className="history-heading"><div><div className="step-label">YOUR ACCOUNT</div><h2>Analysis history</h2></div><button aria-label="Close history" onClick={() => setHistoryOpen(false)}>×</button></div>
+
+      <main className="main" data-page={activePage}>
+        {activePage === "history" && <section className="standalone-page history-page">
+          <div className="standalone-page-heading"><div><div className="step-label">YOUR ACCOUNT</div><h1>Analysis History</h1><p>Review and manage your previous scam checks and voice conversations.</p></div><button className="history-refresh" onClick={loadHistory}><History size={16}/> Refresh</button></div>
           {historyError && <p className="auth-message error">{historyError}</p>}
-          {historyItems.length === 0 ? <div className="history-empty"><History size={30} /><h3>No saved reports yet</h3><p>Your completed scam checks will appear here.</p></div> : <div className="history-list">
+          {historyItems.length === 0 ? <div className="history-empty standalone-empty"><History size={32}/><h3>No saved reports yet</h3><p>Your completed scam checks will appear here.</p></div> : <div className="history-page-list">
             {historyItems.map(item => <article className="history-item" key={item.id}>
               <div className="history-item-top">{item.analysis_result?.type === "voice_conversation" ? <span className="risk-badge">Voice conversation</span> : <span className={"risk-badge " + item.risk_level}>{item.risk_level} risk · {item.risk_score}/100</span>}<span>{new Date(item.created_at).toLocaleString()}</span></div>
-              {item.analysis_result?.type === "voice_conversation" ? <div className="history-conversation">{Array.isArray(item.analysis_result.messages) && item.analysis_result.messages.length > 0 ? item.analysis_result.messages.map((entry, index) => <p key={index}><strong>{entry.role === "user" ? "You" : "ScamShield"}:</strong> {entry.content}</p>) : item.input_text ? item.input_text.split(/\\n\\n/).filter(Boolean).map((line, index) => <p key={index}>{line}</p>) : <p className="history-transcript-empty">No transcript was saved for this older voice session. New conversations will show their messages here.</p>}</div> : <p>{item.summary || item.input_text || "Scam analysis"}</p>}
+              {item.analysis_result?.type === "voice_conversation" ? <div className="history-conversation">{Array.isArray(item.analysis_result.messages) && item.analysis_result.messages.length > 0 ? item.analysis_result.messages.map((entry, index) => <p key={index}><strong>{entry.role === "user" ? "You" : "ScamShield"}:</strong> {entry.content}</p>) : item.input_text ? item.input_text.split(/\\n\\n/).filter(Boolean).map((line, index) => <p key={index}>{line}</p>) : <p className="history-transcript-empty">No transcript was saved for this older voice session.</p>}</div> : <p>{item.summary || item.input_text || "Scam analysis"}</p>}
               <div className="history-item-bottom"><span>{item.analysis_result?.type === "voice_conversation" ? "Voice chat" : `${item.input_type} · ${item.language}`}</span><button onClick={() => deleteHistoryItem(item.id)}>Delete</button></div>
             </article>)}
           </div>}
-        </section>
-      </div>}
-      <main className="main" data-page={activePage}>
+        </section>}
+        {activePage === "profile" && <section className="standalone-page profile-page"><ProfileSettings user={user} inline /></section>}
         {activePage === "home" && <section className="dashboard-home">
           <div className="dashboard-welcome"><div><div className="eyebrow"><Sparkles size={14}/> YOUR DIGITAL SAFETY WORKSPACE</div><h1>Good to see you.<br/><span>Stay one step safer.</span></h1><p className="hero-copy">Choose a tool to get started. Each feature has its own dedicated workspace.</p></div><div className="dashboard-shield"><ShieldCheck size={58}/><span>Pause. Check. Stay protected.</span></div></div>
           <div className="dashboard-section-title"><div><div className="step-label">YOUR TOOLS</div><h2>What would you like to do?</h2></div><span>6 tools available</span></div>
