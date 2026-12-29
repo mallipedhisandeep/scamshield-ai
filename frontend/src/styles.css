@@ -1333,3 +1333,8 @@ button:focus-visible{outline:3px solid rgba(66,137,240,.34);outline-offset:3px}
   .doubt-section-heading p{font-size:12px}
   .doubt-section .voice-question-card{padding:13px}
 }
+
+
+/* Clear breathing room between Quick Help and message analysis */
+.doubt-section{margin-bottom:32px}
+@media(max-width:520px){.doubt-section{margin-bottom:24px}}
