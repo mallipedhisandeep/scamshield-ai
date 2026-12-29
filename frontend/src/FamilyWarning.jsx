@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useLanguage } from "./LanguageContext.jsx";\nimport { useMemo, useState } from "react";
 
 const SAFETY = {
   English: {
