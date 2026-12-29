@@ -283,7 +283,7 @@ export default function SpotTheScam({ elderMode = false }) {
   function replay() {
     if (!audioUrl || !audioRef.current) return;
     audioRef.current.currentTime = 0;
-    audioRef.current.play().catch(() => setAudioError("Tap the audio player to start playback."));
+    audioRef.current.play().catch(() => setAudioError(t("Tap the audio player to start playback.")));
   }
 
   return (
