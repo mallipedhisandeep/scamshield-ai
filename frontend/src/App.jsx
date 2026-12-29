@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useAuth } from "./lib/AuthContext.jsx";
 import ProfileSettings from "./ProfileSettings.jsx";
 import { supabase } from "./lib/supabase";
@@ -13,7 +13,9 @@ import {
   AudioLines,
   UserRound,
   LogOut,
-  History
+  History,
+  Mic,
+  MicOff
 } from "lucide-react";
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
@@ -40,6 +42,11 @@ export default function App() {
   const [speaking, setSpeaking] = useState(false);
   const [audioUrl, setAudioUrl] = useState("");
   const [downloadingPdf, setDownloadingPdf] = useState(false);
+  const [recordingQuestion, setRecordingQuestion] = useState(false);
+  const [processingVoiceQuestion, setProcessingVoiceQuestion] = useState(false);
+  const [voiceTranscript, setVoiceTranscript] = useState("");
+  const recorderRef = useRef(null);
+  const recordingChunksRef = useRef([]);
 
   async function loadHistory() {
     const { data, error } = await supabase.from("analysis_history")
@@ -170,6 +177,101 @@ async function transcribeAudio() {
     setError(err.message || "Could not transcribe audio.");
   } finally {
     setTranscribing(false);
+  }
+}
+
+
+async function answerVoiceQuestion(blob) {
+  setProcessingVoiceQuestion(true);
+  setError("");
+  setResult(null);
+  setAudioUrl("");
+  setVoiceTranscript("");
+  try {
+    const formData = new FormData();
+    formData.append("file", blob, "voice-question.webm");
+    const transcriptionResponse = await fetch(${API_BASE}/api/transcribe, { method: "POST", body: formData });
+    const transcriptionData = await transcriptionResponse.json();
+    if (!transcriptionResponse.ok) throw new Error(transcriptionData.detail || "Could not understand the voice question.");
+    const spokenQuestion = (transcriptionData.transcript || "").trim();
+    if (spokenQuestion.length < 10) throw new Error("Please speak a little more clearly and ask a complete question.");
+    setVoiceTranscript(spokenQuestion);
+    setMessage(spokenQuestion);
+
+    const analysisResponse = await fetch(${API_BASE}/api/analyze, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: spokenQuestion, language }),
+    });
+    const analysisData = await analysisResponse.json();
+    if (!analysisResponse.ok) throw new Error(analysisData.detail || "Could not analyse your question.");
+    setResult(analysisData);
+
+    const { error: saveError } = await supabase.from("analysis_history").insert({
+      user_id: user.id, input_type: "audio", language,
+      input_text: spokenQuestion, risk_score: analysisData.risk_score,
+      risk_level: analysisData.risk_level, summary: analysisData.summary,
+      analysis_result: analysisData
+    });
+    if (saveError) setError("Your answer is ready, but saving it to history failed: " + saveError.message);
+
+    const riskLabel = analysisData.risk_level === "high" ? "High risk." : analysisData.risk_level === "medium" ? "Medium risk." : "Low risk indicators.";
+    const tactics = (analysisData.detected_tactics || []).slice(0, 4).map(item => `${item.name}. ${item.explanation}`).join(" ");
+    const actions = (analysisData.recommended_actions || []).slice(0, 3).join(" ");
+    const spokenAnswer = `ScamShield response. ${riskLabel} ${analysisData.summary} ${tactics} What you should do: ${actions} Remember, this is an automated assessment, not proof that a message is fraudulent.`.slice(0, 2450);
+    const speechResponse = await fetch(${API_BASE}/api/speak-warning, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: spokenAnswer, language }),
+    });
+    if (!speechResponse.ok) {
+      let detail = "Analysis completed, but the spoken reply could not be generated.";
+      try { const data = await speechResponse.json(); detail = data.detail || detail; } catch {}
+      throw new Error(detail);
+    }
+    const audioBlob = await speechResponse.blob();
+    const nextUrl = URL.createObjectURL(audioBlob);
+    setAudioUrl(nextUrl);
+    try { await new Audio(nextUrl).play(); } catch { /* The on-screen audio player remains available if autoplay is blocked. */ }
+  } catch (err) {
+    setError(err.message || "Voice question could not be completed.");
+  } finally {
+    setProcessingVoiceQuestion(false);
+  }
+}
+
+async function toggleVoiceQuestion() {
+  if (recordingQuestion) {
+    recorderRef.current?.stop();
+    setRecordingQuestion(false);
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+    setError("Voice recording is not supported in this browser. Try the latest Chrome or Edge over HTTPS.");
+    return;
+  }
+  setError("");
+  setResult(null);
+  setAudioUrl("");
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const preferredMime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/webm";
+    const recorder = new MediaRecorder(stream, MediaRecorder.isTypeSupported(preferredMime) ? { mimeType: preferredMime } : undefined);
+    recordingChunksRef.current = [];
+    recorder.ondataavailable = event => {
+      if (event.data?.size) recordingChunksRef.current.push(event.data);
+    };
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(track => track.stop());
+      const voiceBlob = new Blob(recordingChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+      if (voiceBlob.size) await answerVoiceQuestion(voiceBlob);
+      else setError("No audio was recorded. Please try again.");
+    };
+    recorderRef.current = recorder;
+    recorder.start();
+    setRecordingQuestion(true);
+  } catch (err) {
+    setError(err.name === "NotAllowedError" ? "Microphone access was denied. Allow microphone access in your browser settings." : "Could not start the microphone. Please try again.");
   }
 }
 
@@ -325,6 +427,22 @@ async function downloadPDFReport() {
     {parsingImage ? <><LoaderCircle className="spin" size={17} /> Reading screenshot...</> : <> <ScanSearch size={17} /> Extract text with Sarvam</>}
   </button>
   <p className="image-hint">Extracted text will appear in the message box. Review it, then click Analyse message.</p>
+</div>
+
+<div className="voice-question-card">
+  <div className="audio-heading">
+    <span><Mic size={18} /></span>
+    <div>
+      <strong>Ask ScamShield by voice</strong>
+      <p>Ask one question in English, Telugu or Hindi. Stop recording to get an analysis and spoken reply.</p>
+    </div>
+  </div>
+  <button className={recordingQuestion ? "voice-question-button recording" : "voice-question-button"} onClick={toggleVoiceQuestion} disabled={processingVoiceQuestion}>
+    {processingVoiceQuestion ? <><LoaderCircle className="spin" size={18} /> Understanding and answering...</> : recordingQuestion ? <><MicOff size={18} /> Stop and get answer</> : <><Mic size={18} /> Start speaking</>}
+  </button>
+  {recordingQuestion && <p className="voice-recording-status"><span /> Recording your question. Press Stop when you finish.</p>}
+  {voiceTranscript && <div className="voice-transcript"><strong>You asked</strong><p>{voiceTranscript}</p></div>}
+  {audioUrl && result && <p className="image-hint">Your spoken answer is playing. You can replay it in the safety report below.</p>}
 </div>
 
 <div className="audio-upload">
