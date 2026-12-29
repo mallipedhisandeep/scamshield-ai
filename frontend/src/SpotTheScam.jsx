@@ -212,11 +212,7 @@ export default function SpotTheScam({ reportLanguage = "English" }) {
         objectUrl = URL.createObjectURL(blob);
         setAudioUrl(objectUrl);
         setAudioLoading(false);
-        requestAnimationFrame(() => {
-          if (!cancelled && audioRef.current) {
-            audioRef.current.play().catch(() => setAudioError("Tap Replay to hear the call, or use the transcript below."));
-          }
-        });
+        // Audio is prepared but never autoplayed. The user chooses when to play it.
       } catch (error) {
         if (error.name !== "AbortError" && !cancelled) {
           setAudioError(error.message || "Audio could not be played. Use the transcript below.");
@@ -308,7 +304,7 @@ export default function SpotTheScam({ reportLanguage = "English" }) {
                   {audioLoading && <p className="spot-scam-status">Preparing practice audio…</p>}
                   {audioUrl && <audio ref={audioRef} src={audioUrl} controls preload="auto" />}
                   {audioError && <p className="spot-scam-audio-error" role="status">{audioError}</p>}
-                  <button type="button" className="spot-scam-replay" onClick={replay} disabled={!audioUrl}>Replay call</button>
+                  <button type="button" className="spot-scam-replay" onClick={replay} disabled={!audioUrl}>Play call</button>
                   <details className="spot-scam-transcript" open><summary>Show call transcript</summary><p>{currentCall.transcript}</p></details>
                 </div>
                 {!choice ? (
