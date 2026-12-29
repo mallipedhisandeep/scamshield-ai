@@ -40,7 +40,7 @@ export default function ProfileSettings({ user, onClose, inline = false }) {
     const { data } = supabase.storage.from("avatars").getPublicUrl(path);
     const { error } = await supabase.auth.updateUser({ data: { avatar_url: data.publicUrl } });
     setBusy(""); setMessageType(error ? "error" : "success");
-    setMessage(error ? error.message : "Your profile picture has been updated.");
+    setMessage(error ? error.message : t("Your profile picture has been updated."));
   }
 
   async function changePassword(event) {
