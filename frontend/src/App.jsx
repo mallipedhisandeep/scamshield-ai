@@ -18,7 +18,9 @@ import {
   LogOut,
   History,
   Mic,
-  MicOff
+  MicOff,
+  LayoutDashboard, FileText, AudioWaveform, Image as ImageIcon,
+  MessageCircle, ClipboardList, ShieldAlert, Settings, ChevronRight
 } from "lucide-react";
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://scamshield-api-rgyx.onrender.com").replace(/\/+$/, "");
 
@@ -27,6 +29,13 @@ const example = "Dear customer, your bank KYC has expired. Your account will be 
 export default function App() {
   const { user } = useAuth();
   const [accountOpen, setAccountOpen] = useState(false);
+  const [activePage, setActivePage] = useState("home");
+  function navigateTo(page) {
+    setActivePage(page); setAccountOpen(false); setError(""); setResult(null); setAudioUrl("");
+    if (page === "text") { setAudioFile(null); setImageFile(null); setTranscript(""); setImagePreview(""); }
+    if (page === "audio") { setImageFile(null); setImagePreview(""); }
+    if (page === "screenshot") { setAudioFile(null); setTranscript(""); }
+  }
   const [historyItems, setHistoryItems] = useState([]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -585,7 +594,14 @@ async function downloadPDFReport() {
   const level = result?.risk_level || "low";
 
   return (
-    <div className="app-shell">
+    <div className="app-shell dashboard-shell">
+      <aside className="app-sidebar">
+        <a className="brand sidebar-brand" href="#" onClick={event => { event.preventDefault(); navigateTo("home"); }}><span className="brand-icon"><ShieldCheck size={22}/></span><span>Scam<span className="brand-accent">Shield</span></span></a>
+        <div className="sidebar-label">WORKSPACE</div>
+        {[["home","Overview",LayoutDashboard],["text","Text Detection",FileText],["audio","Audio Analysis",AudioWaveform],["screenshot","Screenshot Analysis",ImageIcon],["ask","Ask It Out",MessageCircle],["report","I Got Scammed",ShieldAlert],["practice","Spot the Scam",ClipboardList],["history","Analysis History",History],["profile","Profile Settings",Settings]].map(([key,label,Icon]) => <button key={key} className={"sidebar-link " + (activePage === key ? "active" : "")} onClick={() => { if(key==="history"){navigateTo("history");loadHistory();} else if(key==="profile"){navigateTo("profile");setProfileOpen(true);} else navigateTo(key); }}><Icon size={18}/><span>{label}</span>{activePage===key && <ChevronRight size={15}/>}</button>)}
+        <div className="sidebar-bottom"><span className="sidebar-status-dot"/>Protection workspace</div>
+      </aside>
+      <div className="dashboard-main">
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-icon"><ShieldCheck size={22} /></span><span>Scam<span className="brand-accent">Shield</span></span></a>
         <div className="account-area">
@@ -614,7 +630,15 @@ async function downloadPDFReport() {
           </div>}
         </section>
       </div>}
-      <main className="main">
+      <main className="main" data-page={activePage}>
+        {activePage === "home" && <section className="dashboard-home">
+          <div className="dashboard-welcome"><div><div className="eyebrow"><Sparkles size={14}/> YOUR DIGITAL SAFETY WORKSPACE</div><h1>Good to see you.<br/><span>Stay one step safer.</span></h1><p className="hero-copy">Choose a tool to get started. Each feature has its own dedicated workspace.</p></div><div className="dashboard-shield"><ShieldCheck size={58}/><span>Pause. Check. Stay protected.</span></div></div>
+          <div className="dashboard-section-title"><div><div className="step-label">YOUR TOOLS</div><h2>What would you like to do?</h2></div><span>6 tools available</span></div>
+          <div className="feature-grid">
+            {[["text","Text Detection","Check suspicious SMS, WhatsApp messages and copied text.","Paste text and get a clear risk assessment.",FileText,"jade"],["audio","Audio Analysis","Transcribe suspicious calls and analyse the conversation.","Upload or record audio, review the transcript and analyse.",AudioWaveform,"blue"],["screenshot","Screenshot Analysis","Extract text from message screenshots and check it.","Upload an image, review extracted text and analyse.",ImageIcon,"violet"],["ask","Ask It Out","Talk naturally with ScamShield and ask safety questions.","Voice conversation in English, Hindi or Telugu.",MessageCircle,"jade"],["report","I Got Scammed","Prepare a structured cybercrime complaint draft.","Organise incident details and evidence.",ShieldAlert,"rose"],["practice","Spot the Scam","Practise identifying scam calls with examples.","Learn warning signs through short scenarios.",ClipboardList,"amber"]].map(([key,title,desc,sub,Icon,tint])=><button key={key} className="feature-card" onClick={()=>navigateTo(key)}><span className={"feature-icon "+tint}><Icon size={22}/></span><span className="feature-card-title">{title}</span><span className="feature-card-desc">{desc}</span><span className="feature-card-foot">{sub}<ChevronRight size={16}/></span></button>)}
+          </div>
+          <div className="dashboard-bottom-grid"><button className="dashboard-utility-card" onClick={()=>{navigateTo("history");loadHistory();}}><History size={20}/><span><strong>Analysis History</strong><small>Review your previous checks</small></span><ChevronRight size={17}/></button><button className="dashboard-utility-card" onClick={()=>{navigateTo("profile");setProfileOpen(true);}}><Settings size={20}/><span><strong>Profile Settings</strong><small>Manage your account</small></span><ChevronRight size={17}/></button></div>
+        </section>}
         <section className="hero">
           <div className="eyebrow"><Sparkles size={14} /> DIGITAL SAFETY, IN YOUR LANGUAGE</div>
           <h1>Pause. Check.<br /><span>Stay protected.</span></h1>
@@ -816,6 +840,7 @@ async function downloadPDFReport() {
 
         <footer><span>SCAMSHIELD · DIGITAL SAFETY</span><span>Pause before you pay.</span></footer>
       </main>
+      </div>
     </div>
   );
 }
