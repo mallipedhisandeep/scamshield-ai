@@ -655,6 +655,24 @@ async function downloadPDFReport() {
               </div>)}
             </div>}
           </div>
+          {audioUrl && voiceQuestionReply && <div className="shared-audio-player" aria-label="ScamShield spoken audio">
+            <audio
+              ref={voiceAudioRef}
+              className="voice-player"
+              controls
+              autoPlay
+              preload="auto"
+              src={audioUrl}
+              onPlay={() => setVoiceState("speaking")}
+              onEnded={() => {
+                if (voiceActiveRef.current) {
+                  setVoiceState("listening");
+                  setProcessingVoiceQuestion(false);
+                  beginVoiceActivityDetection();
+                }
+              }}
+            >Your browser does not support audio playback.</audio>
+          </div>}
           <SpotTheScam reportLanguage={language} elderMode={elderMode} />
         </section>
 
@@ -773,22 +791,14 @@ async function downloadPDFReport() {
                 <button className="transcribe-button" onClick={generateVoiceWarning} disabled={speaking}>
                   {speaking ? <><LoaderCircle className="spin" size={17} /> Creating voice warning...</> : <><AudioLines size={17} /> Listen to safety warning</>}
                 </button>
-            {audioUrl && <div className="shared-audio-player" aria-label="ScamShield spoken audio">
+            {audioUrl && !voiceQuestionReply && <div className="shared-audio-player" aria-label="ScamShield spoken audio">
               <audio
                 ref={voiceAudioRef}
                 className="voice-player"
                 controls
-                autoPlay={voiceQuestionReply}
+                autoPlay={false}
                 preload="auto"
                 src={audioUrl}
-                onPlay={() => { if (voiceQuestionReply) setVoiceState("speaking"); }}
-                onEnded={() => {
-                  if (voiceQuestionReply && voiceActiveRef.current) {
-                    setVoiceState("listening");
-                    setProcessingVoiceQuestion(false);
-                    beginVoiceActivityDetection();
-                  }
-                }}
               >Your browser does not support audio playback.</audio>
             </div>}
                 <p className="image-hint">Safety warning and spoken doubt replies use this one shared audio player.</p>
