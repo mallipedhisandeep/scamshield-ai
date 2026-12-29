@@ -72,7 +72,7 @@ export default function ReportHelper() {
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-      setError("Voice recording is not supported in this browser. Please upload an audio file or type your story.");
+      setError(t("Voice recording is not supported in this browser. Please upload an audio file or type your story."));
       return;
     }
     try {
@@ -86,7 +86,7 @@ export default function ReportHelper() {
       recorder.ondataavailable = event => {
         if (event.data?.size) chunksRef.current.push(event.data);
       };
-      recorder.onerror = () => setError("Recording failed. Please try again or upload an audio file.");
+      recorder.onerror = () => setError(t("Recording failed. Please try again or upload an audio file."));
       recorder.onstop = () => {
         const type = recorder.mimeType || mimeType || "audio/webm";
         const extension = type.includes("mp4") ? "mp4" : "webm";
@@ -98,13 +98,13 @@ export default function ReportHelper() {
       recorder.start(200);
       setRecording(true);
     } catch {
-      setError("Microphone access was not granted. Please allow microphone access or upload an audio file.");
+      setError(t("Microphone access was not granted. Please allow microphone access or upload an audio file."));
     }
   }
 
   async function transcribeStory() {
     if (!audioFile) {
-      setError("Record your story or choose an audio file first.");
+      setError(t("Record your story or choose an audio file first."));
       return;
     }
     setError("");
@@ -119,7 +119,7 @@ export default function ReportHelper() {
       if (!safeTranscript) throw new Error("No usable speech was found. Please try again or type your story.");
       setStory(previous => previous ? `${previous}\n${safeTranscript}` : safeTranscript);
     } catch (err) {
-      setError(err.message || "Audio transcription failed. Please try again.");
+      setError(err.message || t("Audio transcription failed. Please try again."));
     } finally {
       setTranscribing(false);
     }
@@ -128,7 +128,7 @@ export default function ReportHelper() {
   async function generateDraft() {
     const safeStory = redactSensitiveText(story);
     if (!safeStory) {
-      setError("Please type your story or transcribe a recording before generating the complaint.");
+      setError(t("Please type your story or transcribe a recording before generating the complaint."));
       return;
     }
     setError("");
