@@ -25,3 +25,19 @@ def test_complaint_draft_is_created_when_model_omits_it():
     report = normalize_report({"amount_lost": "₹2,000"}, "I lost ₹2,000.")
     assert "₹2,000" in report["complaint_draft"]
     assert "Not provided" in report["complaint_draft"]
+
+ 
+def test_selected_evidence_is_added_as_user_reported_not_verified():
+    evidence = [
+        "Screenshots of chats, profiles, websites or payment requests",
+        "Untrusted item supplied by a client",
+    ]
+    report = normalize_report(
+        {"incident_timeline": "I received a suspicious message."},
+        "I received a suspicious message.",
+        evidence,
+    )
+    draft = report["complaint_draft"]
+    assert "Screenshots of chats, profiles, websites or payment requests" in draft
+    assert "not independently verified" in draft
+    assert "Untrusted item supplied by a client" not in draft
