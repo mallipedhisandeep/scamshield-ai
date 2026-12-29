@@ -40,13 +40,10 @@ DEFAULT_FRONTEND_ORIGINS = [
     "https://scamshield-ai-lovat-beta.vercel.app",
     "https://scamshield-ai-mallipedhi-sandeep-s-projects.vercel.app",
     "https://scamshield-ai-git-main-mallipedhi-sandeep-s-projects.vercel.app",
-    "https://scamshield-ai-20.netlify.app",
-    "https://scamsheild-ai-20.netlify.app",
+    "https://scamshield-ai-12m.pages.dev",
 ]
-# Add new production frontend domains through FRONTEND_ORIGINS in Render.
 # Keep this as an explicit allow-list; do not use wildcard origins.
-configured_origins = [origin.strip().rstrip("/") for origin in os.getenv("FRONTEND_ORIGINS", "").split(",") if origin.strip()]
-allowed_origins = list(dict.fromkeys(DEFAULT_FRONTEND_ORIGINS + configured_origins))
+allowed_origins = DEFAULT_FRONTEND_ORIGINS
 
 app.add_middleware(
     CORSMiddleware,
