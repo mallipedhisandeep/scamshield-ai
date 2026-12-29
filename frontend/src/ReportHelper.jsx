@@ -138,7 +138,7 @@ export default function ReportHelper() {
       const response = await fetch(`${API_BASE}/api/report-helper`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ story: safeStory, language }),
+        body: JSON.stringify({ story: safeStory, language, evidence_items: evidenceChecked }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.detail || "Could not prepare the complaint. Please try again.");
