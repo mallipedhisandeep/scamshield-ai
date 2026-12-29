@@ -45,6 +45,7 @@ export default function App() {
   const [recordingQuestion, setRecordingQuestion] = useState(false);
   const [processingVoiceQuestion, setProcessingVoiceQuestion] = useState(false);
   const [voiceTranscript, setVoiceTranscript] = useState("");
+  const [voiceQuestionReply, setVoiceQuestionReply] = useState(false);
   const recorderRef = useRef(null);
   const recordingChunksRef = useRef([]);
   const voiceAudioRef = useRef(null);
@@ -101,6 +102,7 @@ async function generateVoiceWarning() {
   setError("");
   setSpeaking(true);
   setAudioUrl("");
+  setVoiceQuestionReply(false);
   try {
     const levelText = result.risk_level === "high" ? "High risk" : result.risk_level === "medium" ? "Medium risk" : "Low risk";
     const localizedIntro = {
@@ -187,6 +189,7 @@ async function answerVoiceQuestion(blob, extension = "webm") {
   setError("");
   setResult(null);
   setAudioUrl("");
+  setVoiceQuestionReply(true);
   setVoiceTranscript("");
   try {
     const formData = new FormData();
@@ -234,9 +237,6 @@ async function answerVoiceQuestion(blob, extension = "webm") {
     const audioBlob = await speechResponse.blob();
     const nextUrl = URL.createObjectURL(audioBlob);
     setAudioUrl(nextUrl);
-    const voiceAudio = new Audio(nextUrl);
-    voiceAudioRef.current = voiceAudio;
-    try { await voiceAudio.play(); } catch { /* User can press Play in the on-screen player. */ }
   } catch (err) {
     setError(err.message || "Voice question could not be completed.");
   } finally {
@@ -460,7 +460,7 @@ async function downloadPDFReport() {
   {voiceTranscript && <div className="voice-transcript"><strong>You asked</strong><p>{voiceTranscript}</p></div>}
   {audioUrl && result && <div className="voice-reply-controls">
     <p className="image-hint">Short spoken answer. Use the controls to pause, stop or replay.</p>
-    <audio className="voice-player" controls preload="none" src={audioUrl} />
+    <audio ref={voiceAudioRef} className="voice-player" controls autoPlay preload="auto" src={audioUrl} />
     <button type="button" className="transcribe-button" onClick={() => { if (voiceAudioRef.current) { voiceAudioRef.current.pause(); voiceAudioRef.current.currentTime = 0; } }}>Stop spoken answer</button>
   </div>}
 </div>
@@ -543,7 +543,7 @@ async function downloadPDFReport() {
                 <button className="transcribe-button" onClick={generateVoiceWarning} disabled={speaking}>
                   {speaking ? <><LoaderCircle className="spin" size={17} /> Creating voice warning...</> : <><AudioLines size={17} /> Listen to safety warning</>}
                 </button>
-                {audioUrl && <audio className="voice-player" controls preload="none" src={audioUrl}>Your browser does not support audio playback.</audio>}
+                {audioUrl && !voiceQuestionReply && <audio className="voice-player" controls preload="none" src={audioUrl}>Your browser does not support audio playback.</audio>}
                 <p className="image-hint">Spoken warning in {language}, powered by Sarvam Bulbul.</p>
               </div>
               <div className="report-section"><h3>Warning signs found</h3>
