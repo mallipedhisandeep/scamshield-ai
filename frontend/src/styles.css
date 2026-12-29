@@ -1338,3 +1338,13 @@ button:focus-visible{outline:3px solid rgba(66,137,240,.34);outline-offset:3px}
 /* Clear breathing room between Quick Help and message analysis */
 .doubt-section{margin-bottom:32px}
 @media(max-width:520px){.doubt-section{margin-bottom:24px}}
+
+
+/* Ensure saved voice transcripts remain readable inside the history drawer. */
+.history-drawer{color:#34465d!important;background:#fbfdff!important}
+.history-heading h2{color:#172b45!important;-webkit-text-fill-color:#172b45!important;background:none!important}
+.history-item{color:#34465d!important;background:#fff!important}
+.history-item .history-conversation{display:grid;gap:10px;margin:14px 0}
+.history-item .history-conversation p{margin:0!important;color:#34465d!important;-webkit-text-fill-color:#34465d!important;font-size:13px!important;line-height:1.65!important;opacity:1!important;overflow-wrap:anywhere}
+.history-item .history-conversation p strong{color:#245fae!important;-webkit-text-fill-color:#245fae!important;font-weight:800}
+.history-item .history-transcript-empty{color:#718397!important}
