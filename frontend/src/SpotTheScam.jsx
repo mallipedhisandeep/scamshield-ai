@@ -156,7 +156,7 @@ function shuffledPracticeCalls(language, previousKey) {
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://scamshield-api-rgyx.onrender.com").replace(/\/+$/, "");
 
-export default function SpotTheScam({ reportLanguage = "English" }) {
+export default function SpotTheScam({ reportLanguage = "English", elderMode = false }) {
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState(["English", "Hindi", "Telugu"].includes(reportLanguage) ? reportLanguage : "English");
   const previousSetRef = useRef("");
@@ -202,7 +202,10 @@ export default function SpotTheScam({ reportLanguage = "English" }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             text: `Practice example phone call. ${currentCall.transcript}`,
-            language
+            language,
+            risk_level: currentCall.type === "scam" ? "high" : "low",
+            elder_mode: elderMode,
+            include_elder_instruction: false
           }),
           signal: controller.signal
         });
@@ -231,7 +234,7 @@ export default function SpotTheScam({ reportLanguage = "English" }) {
       }
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [open, finished, round, language]);
+  }, [open, finished, round, language, elderMode]);
 
   function closeGame() {
     stopAudio();
