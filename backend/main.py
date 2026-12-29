@@ -531,6 +531,21 @@ Be empathetic and non-judgmental. Do not shame the user.
         sentences = re.split(r"(?<=[.!?।])\s+", reply)
         reply = " ".join(sentences[:3]).strip()
         reply = re.sub(r"(?m)^\s*(?:[-*•]|\d+[.)])\s*", "", reply)
+
+        # Deterministic emergency guidance if the user says they already shared
+        # a credential/code or sent money in a suspected scam.
+        shared_pattern = re.compile(
+            r"\b(?:i|we)\s+(?:have\s+)?(?:already\s+)?(?:shared|sent|gave|given|told|entered|typed|paid|transferred)\b.{0,90}\b(?:otp|one[- ]time code|verification code|security code|pin|password|money|payment|amount|upi|bank details)\b"
+            r"|\b(?:shared|sent|gave|entered|paid|transferred)\b.{0,70}\b(?:my|the)\s+(?:otp|code|pin|password|money|payment|upi|bank details)\b",
+            re.IGNORECASE,
+        )
+        if shared_pattern.search(payload.message):
+            emergency_replies = {
+                "English": "Please act now, but don't panic. Call India's cybercrime helpline 1930 and contact your bank immediately to report it and ask them to block or secure the transaction or account. Do not share any more codes or details.",
+                "Hindi": "कृपया घबराएँ नहीं, लेकिन तुरंत कार्रवाई करें। भारत की साइबर अपराध हेल्पलाइन 1930 पर कॉल करें और अपने बैंक से तुरंत संपर्क करके लेन-देन या खाते को सुरक्षित करने में मदद माँगें। अब कोई कोड या जानकारी साझा न करें।",
+                "Telugu": "దయచేసి భయపడకండి, కానీ వెంటనే చర్య తీసుకోండి. భారత సైబర్ క్రైమ్ హెల్ప్‌లైన్ 1930కు కాల్ చేసి, మీ బ్యాంక్‌ను వెంటనే సంప్రదించి లావాదేవీ లేదా ఖాతాను సురక్షితం చేయమని అడగండి. ఇకపై ఎలాంటి కోడ్‌లు లేదా వివరాలు పంచుకోకండి.",
+            }
+            reply = emergency_replies[payload.language]
         return {"reply": reply[:700], "language": payload.language, "model": "sarvam-105b-conversations"}
     except (ValueError, TypeError, KeyError, IndexError):
         raise HTTPException(status_code=502, detail="The voice assistant returned an empty or invalid reply.")
