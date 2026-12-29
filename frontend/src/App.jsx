@@ -773,14 +773,6 @@ async function downloadPDFReport() {
                 <button className="transcribe-button" onClick={generateVoiceWarning} disabled={speaking}>
                   {speaking ? <><LoaderCircle className="spin" size={17} /> Creating voice warning...</> : <><AudioLines size={17} /> Listen to safety warning</>}
                 </button>
-                <p className="image-hint">Safety warning and spoken doubt replies use this one shared audio player.</p>
-              </div>
-              <div className="report-section"><h3>Warning signs found</h3>
-                {result.detected_tactics?.length ? result.detected_tactics.map((t, i) => <div className="tactic" key={i}><div className="tactic-title"><AlertTriangle size={16} />{t.name}</div><blockquote>“{t.evidence}”</blockquote><p>{t.explanation}</p></div>) : <div className="no-signs"><CheckCircle2 size={17} /> No clear scam tactic was identified in this text. Stay cautious.</div>}
-              </div>
-              <div className="report-section"><h3>What you should do</h3><ul className="actions">{result.recommended_actions?.map((a, i) => <li key={i}><CheckCircle2 size={16} />{a}</li>)}</ul></div>
-              <p className="disclaimer">{result.disclaimer}</p>
-            </div>}
             {audioUrl && <div className="shared-audio-player" aria-label="ScamShield spoken audio">
               <audio
                 ref={voiceAudioRef}
@@ -798,6 +790,14 @@ async function downloadPDFReport() {
                   }
                 }}
               >Your browser does not support audio playback.</audio>
+            </div>}
+                <p className="image-hint">Safety warning and spoken doubt replies use this one shared audio player.</p>
+              </div>
+              <div className="report-section"><h3>Warning signs found</h3>
+                {result.detected_tactics?.length ? result.detected_tactics.map((t, i) => <div className="tactic" key={i}><div className="tactic-title"><AlertTriangle size={16} />{t.name}</div><blockquote>“{t.evidence}”</blockquote><p>{t.explanation}</p></div>) : <div className="no-signs"><CheckCircle2 size={17} /> No clear scam tactic was identified in this text. Stay cautious.</div>}
+              </div>
+              <div className="report-section"><h3>What you should do</h3><ul className="actions">{result.recommended_actions?.map((a, i) => <li key={i}><CheckCircle2 size={16} />{a}</li>)}</ul></div>
+              <p className="disclaimer">{result.disclaimer}</p>
             </div>}
           </div>
         </section>
