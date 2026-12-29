@@ -32,7 +32,9 @@ ScamShield supports explanations and spoken safety warnings in **English, Telugu
 - Audio uploads are limited to 15 MB by the backend.
 
 ### 4. Listen to safety warnings
-- Generate an audio warning from the analysis using Sarvam Bulbul v3.
+- Generate an audio warning from the analysis using Sarvam Bulbul v4 Flash.
+- Match delivery to the risk level: clearer and brisker for high risk, calmer for low risk.
+- Optional Elder mode slows speech and adds one short, plain-language safety instruction.
 - Hear the warning in English, Telugu, or Hindi.
 - Play the generated WAV audio in the app.
 
@@ -93,7 +95,7 @@ The backend keeps the risk label aligned with the score: Low (0–29), Medium (3
 | AI scam analysis | Sarvam 105B Chat Completions |
 | Screenshot text extraction | Sarvam Document AI Parse |
 | Speech-to-text | Sarvam Saaras v4 |
-| Text-to-speech | Sarvam Bulbul v3 |
+| Text-to-speech | Sarvam Bulbul v4 Flash |
 | Authentication | Supabase Auth |
 | Database and report history | Supabase (PostgreSQL) |
 | Profile pictures | Supabase Storage |
