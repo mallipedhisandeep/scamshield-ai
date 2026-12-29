@@ -29,7 +29,10 @@ SARVAM_MODEL = os.getenv("SARVAM_MODEL", "sarvam-105b")
 SARVAM_URL = "https://api.sarvam.ai/v2/chat/completions"
 SARVAM_DOC_AI_URL = "https://api.sarvam.ai/doc-ai/v1"
 
+from report_helper import router as report_helper_router
+
 app = FastAPI(title="ScamShield API", version="0.1.0")
+app.include_router(report_helper_router)
 
 app.add_middleware(
     CORSMiddleware,
