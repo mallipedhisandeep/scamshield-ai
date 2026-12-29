@@ -33,16 +33,30 @@ export default function App() {
   const [accountOpen, setAccountOpen] = useState(false);
   const [activePage, setActivePage] = useState("home");
   function navigateTo(page) {
-    setActivePage(page); setAccountOpen(false); setError(""); setResult(null); setAudioUrl("");
-    if (page === "text") { setAudioFile(null); setImageFile(null); setTranscript(""); setImagePreview(""); }
-    if (page === "audio") { setImageFile(null); setImagePreview(""); }
-    if (page === "screenshot") { setAudioFile(null); setTranscript(""); }
+    setActivePage(page);
+    setAccountOpen(false);
+    setError("");
+    setResult(null);
+    setAudioUrl("");
   }
   const [historyItems, setHistoryItems] = useState([]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [historyError, setHistoryError] = useState("");
-  const [message, setMessage] = useState("");
+  // Keep each analysis tool's input isolated so content never leaks between workspaces.
+  const [textMessage, setTextMessage] = useState("");
+  const [audioMessage, setAudioMessage] = useState("");
+  const [screenshotMessage, setScreenshotMessage] = useState("");
+  const message = activePage === "audio"
+    ? audioMessage
+    : activePage === "screenshot"
+      ? screenshotMessage
+      : textMessage;
+  function setMessage(value) {
+    if (activePage === "audio") setAudioMessage(value);
+    else if (activePage === "screenshot") setScreenshotMessage(value);
+    else setTextMessage(value);
+  }
 
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
@@ -131,7 +145,7 @@ export default function App() {
       }
       if (!response.ok) throw new Error(data.detail || "Analysis failed. Please try again.");
       setResult(data);
-      const inputType = audioFile ? "audio" : imageFile ? "image" : "text";
+      const inputType = activePage === "audio" ? "audio" : activePage === "screenshot" ? "image" : "text";
       const { error: saveError } = await supabase.from("analysis_history").insert({
         user_id: user.id, input_type: inputType, language,
         input_text: message.trim(), risk_score: data.risk_score,
@@ -228,7 +242,7 @@ async function transcribeAudio() {
     }
 
     setTranscript(data.transcript);
-    setMessage(data.transcript);
+    setAudioMessage(data.transcript);
 
   } catch (err) {
     setError(err.message || "Could not transcribe audio.");
@@ -534,8 +548,7 @@ async function readScreenshot() {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.detail || "Could not read the screenshot.");
-    setMessage(data.extracted_text);
-    setTranscript("");
+    setScreenshotMessage(data.extracted_text);
   } catch (err) {
     setError(err.message || "Could not read screenshot.");
   } finally {
