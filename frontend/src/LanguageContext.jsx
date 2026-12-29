@@ -165,6 +165,8 @@ const translations = {
     "Please type your story or transcribe a recording before generating the complaint.": "ఫిర్యాదు రూపొందించే ముందు మీ కథను టైప్ చేయండి లేదా రికార్డింగ్‌ను ట్రాన్స్‌క్రైబ్ చేయండి.",
     "Audio transcription failed. Please try again.": "ఆడియో ట్రాన్స్‌క్రిప్షన్ విఫలమైంది. మళ్లీ ప్రయత్నించండి.",
     "Your profile picture has been updated.": "మీ ప్రొఫైల్ చిత్రం అప్‌డేట్ అయింది.",
+    "Create account": "ఖాతా సృష్టించండి",
+    "SCAMSHIELD · DIGITAL SAFETY": "SCAMSHIELD · డిజిటల్ భద్రత",
   },
   Hindi: {
     "WORKSPACE":"कार्यस्थल","Overview":"डैशबोर्ड","Text Detection":"टेक्स्ट जाँच","Audio Analysis":"ऑडियो विश्लेषण","Screenshot Analysis":"स्क्रीनशॉट विश्लेषण","Ask It Out":"पूछें","I Got Scammed":"मेरे साथ धोखाधड़ी हुई","Spot the Scam":"धोखाधड़ी पहचानें","Analysis History":"विश्लेषण इतिहास","Profile Settings":"प्रोफ़ाइल सेटिंग्स","Protection workspace":"सुरक्षा कार्यस्थल","AI-powered protection":"AI-संचालित सुरक्षा","Sign out":"साइन आउट",
@@ -325,6 +327,8 @@ const translations = {
     "Please type your story or transcribe a recording before generating the complaint.": "शिकायत बनाने से पहले अपनी बात लिखें या रिकॉर्डिंग ट्रांसक्राइब करें।",
     "Audio transcription failed. Please try again.": "ऑडियो ट्रांसक्रिप्शन विफल हुआ। फिर कोशिश करें।",
     "Your profile picture has been updated.": "आपकी प्रोफ़ाइल फ़ोटो अपडेट हो गई है।",
+    "Create account": "खाता बनाएँ",
+    "SCAMSHIELD · DIGITAL SAFETY": "SCAMSHIELD · डिजिटल सुरक्षा",
 
   }
 };
