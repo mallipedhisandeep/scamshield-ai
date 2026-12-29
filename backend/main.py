@@ -96,7 +96,7 @@ class Analysis(BaseModel):
         names = " ".join(t.name.lower() for t in self.detected_tactics)
         floor = 0
         groups = [
-            (("otp", "credential", "password", "pin", "cvv", "sensitive information", "payment or money transfer", "advance fee", "remote access", "screen-sharing"), 40),
+            (("otp", "credential", "password", "pin", "cvv", "sensitive information", "request for sensitive information", "payment or money transfer", "advance fee", "remote access", "screen-sharing"), 40),
             (("suspicious link", "phishing link", "malicious link", "unsafe url", "link-based action"), 25),
             (("impersonation", "fake bank", "government impersonation", "delivery impersonation"), 20),
             (("account blocking", "account suspension", "threat", "urgency", "pressure", "immediate action", "intimidation"), 20),
@@ -175,7 +175,7 @@ def detect_rule_based_tactics(message: str) -> list[Tactic]:
         r"\b(?:you have won|winner|lottery|prize money|cash prize|lucky draw|claim your reward|మీరు గెలిచారు|బహుమతి|आपने जीता|लॉटरी|इनाम)\b",
         "An unexpected prize may be used to obtain fees or personal information.")
     add("Job or task scam indicator",
-        r"\b(?:work from home|part[- ]time job|daily income|earn \d+|task completion|like and subscribe|recharge to earn|job offer|మీ ఇంటి నుంచే పని|రోజుకు సంపాదించండి|घर बैठे कमाएं|पार्ट टाइम नौकरी)\b",
+        r"\b(?:work from home|work from anywhere|part[- ]time job|part time work|daily income|earn \d+|task completion|like and subscribe|recharge to earn|recharge first|job offer|మీ ఇంటి నుంచే పని|ఇంటి నుండి పని|రోజుకు సంపాదించండి|పార్ట్ టైమ్ ఉద్యోగం|घर बैठे कमाएं|घर बैठे काम|घर से काम|पार्ट टाइम नौकरी|पार्ट-टाइम नौकरी|रिचार्ज करें|पहले रिचार्ज|काम पूरा करें|ऑनलाइन नौकरी)\b",
         "The message advertises earnings or tasks. Be cautious of deposits required to unlock work or withdrawals.")
     add("Loan or refund bait",
         r"\b(?:instant loan|loan approved|loan processing|refund pending|refund released|cashback pending|claim refund|తక్షణ రుణం|లోన్|రిఫండ్|तुरंत लोन|रिफंड)\b",
