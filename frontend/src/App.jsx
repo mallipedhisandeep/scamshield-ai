@@ -65,6 +65,12 @@ export default function App() {
   const voiceLastSpeechRef = useRef(0);
   const voiceSpeechFramesRef = useRef(0);
 
+  useEffect(() => () => {
+    voiceActiveRef.current = false;
+    if (voiceRafRef.current) cancelAnimationFrame(voiceRafRef.current);
+    voiceStreamRef.current?.getTracks().forEach(track => track.stop());
+    if (voiceContextRef.current && voiceContextRef.current.state !== "closed") voiceContextRef.current.close().catch(() => {});
+  }, []);
 
   async function loadHistory() {
     const { data, error } = await supabase.from("analysis_history")
@@ -221,6 +227,7 @@ function stopVoiceResources() {
 
 function beginVoiceActivityDetection() {
   if (!voiceActiveRef.current || !voiceAnalyserRef.current) return;
+  if (voiceRafRef.current) cancelAnimationFrame(voiceRafRef.current);
   const analyser = voiceAnalyserRef.current;
   const samples = new Float32Array(analyser.fftSize);
   const tick = () => {
@@ -290,6 +297,8 @@ function startVoiceUtterance() {
 
 async function processVoiceTurn(blob, extension) {
   if (!voiceActiveRef.current) return;
+  if (voiceRafRef.current) cancelAnimationFrame(voiceRafRef.current);
+  voiceRafRef.current = null;
   setProcessingVoiceQuestion(true);
   setVoiceState("thinking");
   try {
@@ -561,16 +570,35 @@ async function downloadPDFReport() {
   <div className="audio-heading">
     <span><Mic size={18} /></span>
     <div>
-      <strong>Ask ScamShield by voice</strong>
-      <p>Ask one question in English, Telugu or Hindi. Stop recording to get an analysis and spoken reply.</p>
+      <strong>Talk to ScamShield</strong>
+      <p>Speak naturally in English, Hindi or Telugu. I'll listen, reply aloud and keep listening until you end the conversation.</p>
     </div>
   </div>
-  <button className={recordingQuestion ? "voice-question-button recording" : "voice-question-button"} onClick={toggleVoiceQuestion} disabled={processingVoiceQuestion}>
-    {processingVoiceQuestion ? <><LoaderCircle className="spin" size={18} /> Understanding and answering...</> : recordingQuestion ? <><MicOff size={18} /> Stop and get answer</> : <><Mic size={18} /> Start speaking</>}
+  <button className={recordingQuestion ? "voice-question-button recording" : "voice-question-button"} onClick={toggleVoiceQuestion}>
+    {recordingQuestion ? <><MicOff size={18} /> End conversation</> : <><Mic size={18} /> Start voice conversation</>}
   </button>
-  {recordingQuestion && <p className="voice-recording-status"><span /> Recording your question. Press Stop when you finish.</p>}
-  {voiceTranscript && <div className="voice-transcript"><strong>You asked</strong><p>{voiceTranscript}</p></div>}
-
+  {recordingQuestion && <p className="voice-recording-status"><span /> {voiceState === "thinking" ? "Thinking..." : voiceState === "speaking" ? "Speaking..." : voiceState === "tap-to-play" ? "Tap Play to hear my reply." : "Listening… speak whenever you're ready."}</p>}
+  {voiceMessages.length > 0 && <div className="voice-chat-transcript" aria-live="polite">
+    {voiceMessages.map((item, index) => <div className={item.role === "user" ? "voice-chat-message user" : "voice-chat-message assistant"} key={index}>
+      <strong>{item.role === "user" ? "You" : "ScamShield"}</strong><p>{item.content}</p>
+    </div>)}
+  </div>}
+  {audioUrl && <audio
+    ref={voiceAudioRef}
+    className="voice-player"
+    controls
+    autoPlay={voiceQuestionReply}
+    preload="auto"
+    src={audioUrl}
+    onPlay={() => { if (voiceQuestionReply) setVoiceState("speaking"); }}
+    onEnded={() => {
+      if (voiceQuestionReply && voiceActiveRef.current) {
+        setVoiceState("listening");
+        setProcessingVoiceQuestion(false);
+        beginVoiceActivityDetection();
+      }
+    }}
+  >Your browser does not support audio playback.</audio>}
 </div>
 
 <div className="audio-upload">
@@ -651,8 +679,7 @@ async function downloadPDFReport() {
                 <button className="transcribe-button" onClick={generateVoiceWarning} disabled={speaking}>
                   {speaking ? <><LoaderCircle className="spin" size={17} /> Creating voice warning...</> : <><AudioLines size={17} /> Listen to safety warning</>}
                 </button>
-                {audioUrl && <audio ref={voiceAudioRef} className="voice-player" controls autoPlay={voiceQuestionReply} preload="auto" src={audioUrl}>Your browser does not support audio playback.</audio>}
-                <p className="image-hint">Spoken warning in {language}, powered by Sarvam Bulbul.</p>
+                <p className="image-hint">Spoken warning is available in the shared audio player above, powered by Sarvam Bulbul.</p>
               </div>
               <div className="report-section"><h3>Warning signs found</h3>
                 {result.detected_tactics?.length ? result.detected_tactics.map((t, i) => <div className="tactic" key={i}><div className="tactic-title"><AlertTriangle size={16} />{t.name}</div><blockquote>“{t.evidence}”</blockquote><p>{t.explanation}</p></div>) : <div className="no-signs"><CheckCircle2 size={17} /> No clear scam tactic was identified in this text. Stay cautious.</div>}
