@@ -65,6 +65,7 @@ export default function App() {
   const voiceLastSpeechRef = useRef(0);
   const voiceSpeechFramesRef = useRef(0);
   const voiceSourceRef = useRef(null);
+  const voiceIdleSinceRef = useRef(0);
 
   useEffect(() => () => {
     voiceActiveRef.current = false;
@@ -246,9 +247,18 @@ function beginVoiceActivityDetection() {
     const recorder = voiceRecorderRef.current;
 
     if (!recorder || recorder.state === "inactive") {
-      if (rms > 0.025) voiceSpeechFramesRef.current += 1;
-      else voiceSpeechFramesRef.current = 0;
+      if (rms > 0.025) {
+        voiceSpeechFramesRef.current += 1;
+        voiceIdleSinceRef.current = now;
+      } else {
+        voiceSpeechFramesRef.current = 0;
+      }
       if (voiceSpeechFramesRef.current >= 3) startVoiceUtterance();
+      if (voiceIdleSinceRef.current && now - voiceIdleSinceRef.current > 20000) {
+        stopVoiceResources();
+        setError("I didn't hear anything for 20 seconds, so I ended voice mode. Tap Start and speak when you're ready.");
+        return;
+      }
     } else if (recorder.state === "recording") {
       if (rms > 0.018) voiceLastSpeechRef.current = now;
       const silentLongEnough = now - voiceLastSpeechRef.current > 1100;
@@ -431,6 +441,7 @@ async function toggleVoiceQuestion() {
     voiceContextRef.current = context;
     voiceAnalyserRef.current = analyser;
     voiceActiveRef.current = true;
+    voiceIdleSinceRef.current = Date.now();
     setRecordingQuestion(true);
     setVoiceState("listening");
     setProcessingVoiceQuestion(false);
