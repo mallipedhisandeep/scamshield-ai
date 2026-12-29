@@ -19,7 +19,7 @@ import {
   Mic,
   MicOff
 } from "lucide-react";
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://scamshield-api-rgyx.onrender.com").replace(/\/+$/, "");
 
 const example = "Dear customer, your bank KYC has expired. Your account will be blocked today. Click this link immediately and verify your Aadhaar and OTP.";
 
@@ -106,7 +106,16 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ text: message.trim(), language }),
       });
-      const data = await response.json();
+      const responseText = await response.text();
+      let data;
+      try {
+        data = responseText ? JSON.parse(responseText) : {};
+      } catch {
+        throw new Error(
+          `The analysis API returned HTML instead of JSON (HTTP ${response.status}). ` +
+          "Check the Netlify VITE_API_BASE_URL value and confirm it points to the Render API."
+        );
+      }
       if (!response.ok) throw new Error(data.detail || "Analysis failed. Please try again.");
       setResult(data);
       const inputType = audioFile ? "audio" : imageFile ? "image" : "text";
