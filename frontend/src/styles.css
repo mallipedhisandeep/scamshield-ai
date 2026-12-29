@@ -1348,3 +1348,23 @@ button:focus-visible{outline:3px solid rgba(66,137,240,.34);outline-offset:3px}
 .history-item .history-conversation p{margin:0!important;color:#34465d!important;-webkit-text-fill-color:#34465d!important;font-size:13px!important;line-height:1.65!important;opacity:1!important;overflow-wrap:anywhere}
 .history-item .history-conversation p strong{color:#245fae!important;-webkit-text-fill-color:#245fae!important;font-weight:800}
 .history-item .history-transcript-empty{color:#718397!important}
+
+
+/* Warn my family */
+.family-warning{margin:18px 0}
+.family-warning-trigger,.family-warning-actions a,.family-warning-actions button{min-height:48px;border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.family-warning-trigger{width:100%;color:#fff;background:linear-gradient(110deg,#2563eb,#6657d9)}
+.family-warning-panel{border:1px solid #cbdcf0;background:#f8fbff;border-radius:16px;padding:16px;display:grid;gap:10px}
+.family-warning-heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.family-warning-heading h3{margin:0;color:#1d3552;font-size:17px}
+.family-warning-heading p,.family-warning-note{margin:4px 0 0;color:#64748b;font-size:12px;line-height:1.5}
+.family-warning-close{width:42px;height:42px;border:0;border-radius:10px;background:#e8eef7;font-size:24px;color:#334155}
+.family-warning-label{font-size:12px;font-weight:700;color:#334155}
+.family-warning-panel select,.family-warning-panel textarea{width:100%;border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:12px;font:inherit;color:#24364b}
+.family-warning-panel textarea{resize:vertical;line-height:1.55;min-height:120px}
+.family-warning-actions{display:flex;gap:10px;flex-wrap:wrap}
+.family-warning-actions a{flex:1;background:#16834b;color:#fff}
+.family-warning-actions button{min-width:110px;background:#e5edf8;color:#23436b}
+.family-warning-actions button:disabled{opacity:.5;cursor:not-allowed}
+.family-warning-error{margin:0;color:#b42335;font-size:12px}
+@media(max-width:520px){.family-warning-panel{padding:13px}.family-warning-actions{display:grid;grid-template-columns:1fr}.family-warning-actions a,.family-warning-actions button{width:100%;min-height:52px}}
