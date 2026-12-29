@@ -37,6 +37,8 @@ app.add_middleware(
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "https://scamshield-ai-lovat-beta.vercel.app",
+    "https://scamshield-ai-mallipedhi-sandeep-s-projects.vercel.app",
+    "https://scamshield-ai-git-main-mallipedhi-sandeep-s-projects.vercel.app",
 ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
