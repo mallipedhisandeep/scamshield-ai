@@ -114,7 +114,7 @@ const PRACTICE_CALLS = {
   ]
 };
 
-const LANGUAGE_CODES = { English: "en-IN", Hindi: "hi-IN", Telugu: "te-IN" };
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
 export default function SpotTheScam({ reportLanguage = "English" }) {
   const [open, setOpen] = useState(false);
@@ -155,12 +155,12 @@ export default function SpotTheScam({ reportLanguage = "English" }) {
       setAudioLoading(true);
       setAudioError("");
       try {
-        const response = await fetch("/api/speak-warning", {
+        const response = await fetch(`${API_BASE}/api/speak-warning`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             text: `Practice example phone call. ${currentCall.transcript}`,
-            language: LANGUAGE_CODES[language]
+            language
           }),
           signal: controller.signal
         });
