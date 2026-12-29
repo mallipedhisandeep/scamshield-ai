@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Camera, Lock, Save, UserRound, X, LoaderCircle } from "lucide-react";
 import { supabase } from "./lib/supabase";
 
-export default function ProfileSettings({ user, onClose }) {
+export default function ProfileSettings({ user, onClose, inline = false }) {
   const [name, setName] = useState(user.user_metadata?.full_name || user.user_metadata?.name || "");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -52,9 +52,9 @@ export default function ProfileSettings({ user, onClose }) {
     setMessage(error ? error.message : "Your password has been changed successfully.");
   }
 
-  return <div className="profile-overlay" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
+  return <div className={inline ? "profile-overlay profile-inline" : "profile-overlay"} onMouseDown={e => { if (!inline && e.target === e.currentTarget) onClose?.(); }}>
     <section className="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-title">
-      <div className="profile-modal-head"><div><div className="step-label">YOUR ACCOUNT</div><h2 id="profile-title">Profile settings</h2></div><button className="profile-close" onClick={onClose} aria-label="Close profile settings"><X size={20}/></button></div>
+      <div className="profile-modal-head"><div><div className="step-label">YOUR ACCOUNT</div><h2 id="profile-title">Profile settings</h2></div>{!inline && <button className="profile-close" onClick={onClose} aria-label="Close profile settings"><X size={20}/></button>}</div>
       <div className="profile-avatar-row">
         <div className="profile-avatar">{avatar ? <img src={avatar} alt="Profile"/> : <UserRound size={30}/>}</div>
         <div className="profile-avatar-copy"><strong>Profile picture</strong><span>JPG, PNG or WebP · up to 3 MB</span><button type="button" onClick={() => fileRef.current?.click()} disabled={busy === "avatar"}>{busy === "avatar" ? <LoaderCircle className="spin" size={15}/> : <Camera size={15}/>} {busy === "avatar" ? "Uploading..." : "Upload photo"}</button><input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={uploadAvatar}/></div>
