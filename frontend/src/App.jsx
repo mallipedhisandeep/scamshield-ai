@@ -609,8 +609,8 @@ async function downloadPDFReport() {
           <button className="account-button" onClick={() => setAccountOpen(!accountOpen)}><UserRound size={17} /><span>{user.user_metadata?.full_name || user.email?.split("@")[0] || "Account"}</span></button>
           {accountOpen && <div className="account-menu">
             <div className="account-email">{user.email}</div>
-            <button onClick={async () => { setHistoryOpen(true); setAccountOpen(false); await loadHistory(); }}><History size={16} /> Analysis history</button>
-            <button onClick={() => { setProfileOpen(true); setAccountOpen(false); }}><UserRound size={16} /> Profile settings</button>
+            <button onClick={async () => { navigateTo("history"); setAccountOpen(false); await loadHistory(); }}><History size={16} /> Analysis history</button>
+            <button onClick={() => { navigateTo("profile"); setAccountOpen(false); }}><UserRound size={16} /> Profile settings</button>
             <button onClick={() => supabase.auth.signOut()}><LogOut size={16} /> Sign out</button>
           </div>}
         </div>
@@ -636,7 +636,7 @@ async function downloadPDFReport() {
           <div className="feature-grid">
             {[["text","Text Detection","Check suspicious SMS, WhatsApp messages and copied text.","Paste text and get a clear risk assessment.",FileText,"jade"],["audio","Audio Analysis","Transcribe suspicious calls and analyse the conversation.","Upload or record audio, review the transcript and analyse.",AudioWaveform,"blue"],["screenshot","Screenshot Analysis","Extract text from message screenshots and check it.","Upload an image, review extracted text and analyse.",ImageIcon,"violet"],["ask","Ask It Out","Talk naturally with ScamShield and ask safety questions.","Voice conversation in English, Hindi or Telugu.",MessageCircle,"jade"],["report","I Got Scammed","Prepare a structured cybercrime complaint draft.","Organise incident details and evidence.",ShieldAlert,"rose"],["practice","Spot the Scam","Practise identifying scam calls with examples.","Learn warning signs through short scenarios.",ClipboardList,"amber"]].map(([key,title,desc,sub,Icon,tint])=><button key={key} className="feature-card" onClick={()=>navigateTo(key)}><span className={"feature-icon "+tint}><Icon size={22}/></span><span className="feature-card-title">{title}</span><span className="feature-card-desc">{desc}</span><span className="feature-card-foot">{sub}<ChevronRight size={16}/></span></button>)}
           </div>
-          <div className="dashboard-bottom-grid"><button className="dashboard-utility-card" onClick={()=>{navigateTo("history");loadHistory();}}><History size={20}/><span><strong>Analysis History</strong><small>Review your previous checks</small></span><ChevronRight size={17}/></button><button className="dashboard-utility-card" onClick={()=>{navigateTo("profile");setProfileOpen(true);}}><Settings size={20}/><span><strong>Profile Settings</strong><small>Manage your account</small></span><ChevronRight size={17}/></button></div>
+          <div className="dashboard-bottom-grid"><button className="dashboard-utility-card" onClick={()=>{navigateTo("history");loadHistory();}}><History size={20}/><span><strong>Analysis History</strong><small>Review your previous checks</small></span><ChevronRight size={17}/></button><button className="dashboard-utility-card" onClick={()=>{navigateTo("profile");}}><Settings size={20}/><span><strong>Profile Settings</strong><small>Manage your account</small></span><ChevronRight size={17}/></button></div>
         </section>}
         <section className="hero">
           <div className="eyebrow"><Sparkles size={14} /> DIGITAL SAFETY, IN YOUR LANGUAGE</div>
