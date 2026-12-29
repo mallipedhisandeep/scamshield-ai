@@ -103,9 +103,9 @@ class Analysis(BaseModel):
         floor = 0
         groups = [
             (("otp", "credential", "password", "pin", "cvv", "sensitive information", "request for sensitive information", "payment or money transfer", "advance fee", "remote access", "screen-sharing"), 40),
-            (("suspicious link", "phishing link", "malicious link", "unsafe url", "link-based action"), 25),
+            (("suspicious link", "phishing link", "malicious link", "unsafe url", "link-based action"), 30),
             (("impersonation", "fake bank", "government impersonation", "delivery impersonation"), 20),
-            (("account blocking", "account suspension", "threat", "urgency", "pressure", "immediate action", "intimidation"), 20),
+            (("account blocking", "account suspension", "threat", "urgency", "pressure", "immediate action", "intimidation"), 25),
             (("kyc", "install app", "prize", "job fee", "loan fee", "refund", "delivery", "investment", "romance", "login alert", "parcel", "lottery", "task scam"), 15),
         ]
         for terms, weight in groups:
@@ -184,7 +184,7 @@ def detect_rule_based_tactics(message: str) -> list[Tactic]:
         r"\b(?:work from home|work from anywhere|part[- ]time job|part time work|daily income|earn \d+|task completion|like and subscribe|recharge to earn|recharge first|job offer|మీ ఇంటి నుంచే పని|ఇంటి నుండి పని|రోజుకు సంపాదించండి|పార్ట్ టైమ్ ఉద్యోగం|घर बैठे कमाएं|घर बैठे काम|घर से काम|पार्ट टाइम नौकरी|पार्ट-टाइम नौकरी|रिचार्ज करें|पहले रिचार्ज|काम पूरा करें|ऑनलाइन नौकरी)\b",
         "The message advertises earnings or tasks. Be cautious of deposits required to unlock work or withdrawals.")
     add("Loan or refund bait",
-        r"\b(?:instant loan|loan approved|loan processing|refund pending|refund released|cashback pending|claim refund|తక్షణ రుణం|లోన్|రిఫండ్|तुरंत लोन|रिफंड)\b",
+        r"\b(?:instant loan|loan approved|loan processing|refund(?:\s+is)?\s+pending|refund released|cashback pending|claim refund|తక్షణ రుణం|లోన్|రిఫండ్|तुरंत लोन|रिफंड)\b",
         "A loan or refund claim may be used to collect fees or financial details.")
     add("Delivery or parcel scam indicator",
         r"\b(?:parcel|package|courier|delivery)\b.{0,100}\b(?:held|failed|address|customs|fee|pay|update|track|link)\b|\b(?:delivery failed|parcel held|customs fee|address confirmation)\b",
