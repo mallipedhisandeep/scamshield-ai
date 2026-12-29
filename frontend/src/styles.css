@@ -1583,3 +1583,46 @@ button:focus-visible{outline:3px solid rgba(66,137,240,.34);outline-offset:3px}
 .feature-icon{margin-bottom:12px}
 .feature-card-foot{padding-top:12px}
 @media(max-width:760px){.dashboard-welcome{padding:4px 0 17px!important}.dashboard-welcome h1{font-size:31px!important}.feature-card{min-height:172px}}
+
+
+/* Spot the Scam now expands inside its own feature page instead of opening a modal. */
+.spot-scam-game{position:relative;width:100%;margin:20px 0 0;padding:0;background:transparent;overflow:visible}
+.spot-scam-game .spot-scam-dialog{width:100%;max-width:none;max-height:none;overflow:visible;padding:clamp(18px,2.5vw,30px);border:1px solid rgba(255,255,255,.8);border-radius:26px;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(235,246,239,.62));backdrop-filter:blur(28px) saturate(1.45);-webkit-backdrop-filter:blur(28px) saturate(1.45);box-shadow:0 18px 55px rgba(28,67,48,.09),inset 0 1px 0 rgba(255,255,255,.9);color:#203b35}
+.spot-scam-game .spot-scam-header h2{color:#172f35}
+.spot-scam-game .spot-scam-call,.spot-scam-game .spot-scam-feedback{border-color:rgba(210,227,216,.9);background:rgba(255,255,255,.74);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.spot-scam-game .spot-scam-close{background:rgba(226,238,229,.9);color:#24483b}
+.spot-scam-game .spot-scam-disclaimer{color:#5c7166}
+.spot-scam-game .spot-scam-call p,.spot-scam-game .spot-scam-feedback p{color:#40594e}
+.spot-scam-game .spot-scam-language{color:#304b40}
+.spot-scam-game .spot-scam-language select{color:#203b35;background:rgba(255,255,255,.86)}
+.spot-scam-game .spot-scam-transcript{background:rgba(235,244,238,.82);color:#304b40}
+.spot-scam-game .spot-scam-transcript p{color:#40594e}
+.spot-scam-game .spot-scam-dialog{animation:spotScamReveal .24s ease-out}
+@keyframes spotScamReveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Strong, reliable contrast for the overview welcome message. */
+.dashboard-welcome h1,.dashboard-welcome h1 span{color:#172f35!important;-webkit-text-fill-color:#172f35!important;background:none!important;text-shadow:none!important}
+.dashboard-welcome .eyebrow{color:#176f60!important}
+.dashboard-welcome .hero-copy{color:#40564d!important;-webkit-text-fill-color:#40564d!important}
+
+/* Liquid-glass finish for overview cards and controls. */
+.feature-card,.dashboard-utility-card,.dashboard-shield{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid rgba(255,255,255,.88)!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(235,245,238,.48))!important;
+  backdrop-filter:blur(30px) saturate(1.55)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(1.55)!important;
+  box-shadow:0 12px 34px rgba(27,65,47,.075),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(209,229,215,.42)!important;
+}
+.feature-card:before,.dashboard-utility-card:before,.dashboard-shield:before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(125deg,rgba(255,255,255,.62),transparent 42%,rgba(220,241,227,.18));
+  opacity:.85;
+}
+.feature-card:hover,.dashboard-utility-card:hover{transform:translateY(-3px);border-color:rgba(177,215,190,.95)!important;box-shadow:0 18px 42px rgba(27,65,47,.12),inset 0 1px 0 #fff!important}
+.feature-card-title{color:#172f35!important}
+.feature-card-desc{color:#3d554b!important}
+.feature-card-foot{color:#126b59!important}
+.dashboard-utility-card strong{color:#172f35!important}
+.dashboard-utility-card small{color:#465e53!important}
+@media(max-width:760px){.spot-scam-game .spot-scam-dialog{padding:16px;border-radius:19px}}
