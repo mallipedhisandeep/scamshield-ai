@@ -285,7 +285,7 @@ export default function SpotTheScam({ reportLanguage = "English", elderMode = fa
         <button type="button" className="spot-scam-launch" onClick={startGame}>Practise</button>
       </div>
       {open && (
-        <div className="spot-scam-overlay" role="dialog" aria-modal="true" aria-labelledby="spot-scam-title">
+        <div className="spot-scam-game" aria-labelledby="spot-scam-title">
           <div className="spot-scam-dialog">
             <div className="spot-scam-header">
               <div><span className="spot-scam-kicker">PRACTICE EXAMPLE · FICTIONAL CALLS</span><h2 id="spot-scam-title">Spot the Scam</h2></div>
