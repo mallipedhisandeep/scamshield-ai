@@ -50,6 +50,7 @@ export default function App() {
   const [voiceQuestionReply, setVoiceQuestionReply] = useState(false);
   const [voiceState, setVoiceState] = useState("idle");
   const [voiceMessages, setVoiceMessages] = useState([]);
+  const [elderMode, setElderMode] = useState(false);
 
   const recorderRef = useRef(null);
   const recordingChunksRef = useRef([]);
@@ -164,7 +165,12 @@ async function generateVoiceWarning() {
     const response = await fetch(`${API_BASE}/api/speak-warning`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: speechText, language }),
+      body: JSON.stringify({
+        text: speechText,
+        language,
+        risk_level: result.risk_level,
+        elder_mode: elderMode,
+      }),
     });
     if (!response.ok) {
       let detail = "Could not generate the spoken warning.";
@@ -391,7 +397,11 @@ async function processVoiceTurn(blob, extension) {
     const speechResponse = await fetch(`${API_BASE}/api/speak-warning`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: reply, language: detectedLanguage }),
+      body: JSON.stringify({
+        text: reply,
+        language: detectedLanguage,
+        elder_mode: elderMode,
+      }),
     });
     if (!speechResponse.ok) {
       const speechError = await speechResponse.json().catch(() => ({}));
@@ -620,6 +630,14 @@ async function downloadPDFReport() {
             </div>
           </div>
                     <div className="voice-question-card">
+            <label className="elder-mode-toggle">
+              <input
+                type="checkbox"
+                checked={elderMode}
+                onChange={event => setElderMode(event.target.checked)}
+              />
+              <span><strong>Elder mode</strong><small>Slower speech and one simple spoken instruction</small></span>
+            </label>
             <div className="audio-heading">
               <span><Mic size={18} /></span>
               <div>
@@ -653,7 +671,7 @@ async function downloadPDFReport() {
               }}
             >Your browser does not support audio playback.</audio>}
           </div>
-          <SpotTheScam reportLanguage={language} />
+          <SpotTheScam reportLanguage={language} elderMode={elderMode} />
         </section>
 
         <section className="workspace">
