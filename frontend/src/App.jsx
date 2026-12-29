@@ -109,7 +109,7 @@ export default function App() {
     setResult(null);
     setAudioUrl("");
     if (message.trim().length < 10) {
-      setError("Paste a message with at least 10 characters to analyse.");
+      setError(t("Paste a message with at least 10 characters to analyse."));
       return;
     }
     setLoading(true);
@@ -137,7 +137,7 @@ export default function App() {
         input_text: message.trim(), risk_score: data.risk_score,
         risk_level: data.risk_level, summary: data.summary, analysis_result: data
       });
-      if (saveError) setError("Analysis completed, but saving to history failed: " + saveError.message);
+      if (saveError) setError(t("Analysis completed, but saving to history failed: ") + saveError.message);
     } catch (err) {
       setError(err.message || "Could not reach ScamShield. Is the backend running?");
     } finally {
@@ -203,7 +203,7 @@ async function generateVoiceWarning() {
 
 async function transcribeAudio() {
   if (!audioFile) {
-    setError("Please select an audio recording first.");
+    setError(t("Please select an audio recording first."));
     return;
   }
 
@@ -311,7 +311,7 @@ function startVoiceUtterance() {
   try {
     recorder = new MediaRecorder(voiceStreamRef.current, mimeType ? { mimeType } : undefined);
   } catch {
-    setError("This browser cannot record microphone audio. Please try the latest Chrome or Safari.");
+    setError(t("This browser cannot record microphone audio. Please try the latest Chrome or Safari."));
     stopVoiceResources();
     return;
   }
@@ -325,7 +325,7 @@ function startVoiceUtterance() {
     if (event.data?.size) voiceChunksRef.current.push(event.data);
   };
   recorder.onerror = () => {
-    setError("Microphone recording failed. Please check microphone permissions.");
+    setError(t("Microphone recording failed. Please check microphone permissions."));
     if (voiceActiveRef.current) beginVoiceActivityDetection();
   };
   recorder.onstop = async () => {
@@ -403,7 +403,7 @@ async function processVoiceTurn(blob, extension) {
       if (!saveResult.error) voiceHistoryRecordIdRef.current = saveResult.data.id;
     }
     if (saveResult.error) {
-      setError("Conversation is active, but saving it to history failed: " + saveResult.error.message);
+      setError(t("Conversation is active, but saving it to history failed: ") + saveResult.error.message);
     }
 
     const speechResponse = await fetch(`${API_BASE}/api/speak-warning`, {
@@ -458,7 +458,7 @@ async function processVoiceTurn(blob, extension) {
           setVoiceState("speaking");
         } catch {
           setVoiceState("tap-to-play");
-          setError("Tap Play on the audio player to hear the reply. ScamShield will listen again after playback.");
+          setError(t("Tap Play on the audio player to hear the reply. ScamShield will listen again after playback."));
         }
       }
     });
@@ -476,7 +476,7 @@ async function toggleVoiceQuestion() {
     return;
   }
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-    setError("Voice mode is not supported in this browser. Use HTTPS with the latest Chrome or Safari.");
+    setError(t("Voice mode is not supported in this browser. Use HTTPS with the latest Chrome or Safari."));
     return;
   }
   setError("");
@@ -517,7 +517,7 @@ async function toggleVoiceQuestion() {
 
 async function readScreenshot() {
   if (!imageFile) {
-    setError("Please select a screenshot first.");
+    setError(t("Please select a screenshot first."));
     return;
   }
   setError("");
@@ -835,7 +835,7 @@ async function downloadPDFReport() {
                 <p className="image-hint">{t("Safety warning and spoken doubt replies use this one shared audio player.")}</p>
               </div>
               <div className="report-section"><h3>{t("Warning signs found")}</h3>
-                {result.detected_tactics?.length ? result.detected_tactics.map((t, i) => <div className="tactic" key={i}><div className="tactic-title"><AlertTriangle size={16} />{t.name}</div><blockquote>“{t.evidence}”</blockquote><p>{t.explanation}</p></div>) : <div className="no-signs"><CheckCircle2 size={17} /> No clear scam tactic was identified in this text. Stay cautious.</div>}
+                {result.detected_tactics?.length ? result.detected_tactics.map((t, i) => <div className="tactic" key={i}><div className="tactic-title"><AlertTriangle size={16} />{t.name}</div><blockquote>“{t.evidence}”</blockquote><p>{t.explanation}</p></div>) : <div className="no-signs"><CheckCircle2 size={17} /> {t("No clear scam tactic was identified in this text. Stay cautious.")}</div>}
               </div>
               <div className="report-section"><h3>{t("What you should do")}</h3><ul className="actions">{result.recommended_actions?.map((a, i) => <li key={i}><CheckCircle2 size={16} />{a}</li>)}</ul></div>
               <p className="disclaimer">{result.disclaimer}</p>
