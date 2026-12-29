@@ -608,41 +608,6 @@ async function downloadPDFReport() {
   <p className="image-hint">Extracted text will appear in the message box. Review it, then click Analyse message.</p>
 </div>
 
-<div className="voice-question-card">
-  <div className="audio-heading">
-    <span><Mic size={18} /></span>
-    <div>
-      <strong>Talk to ScamShield</strong>
-      <p>Speak naturally in English, Hindi or Telugu. I'll listen, reply aloud and keep listening until you end the conversation.</p>
-    </div>
-  </div>
-  <button className={recordingQuestion ? "voice-question-button recording" : "voice-question-button"} onClick={toggleVoiceQuestion}>
-    {recordingQuestion ? <><MicOff size={18} /> End conversation</> : <><Mic size={18} /> Start voice conversation</>}
-  </button>
-  {recordingQuestion && <p className="voice-recording-status"><span /> {voiceState === "thinking" ? "Thinking..." : voiceState === "speaking" ? "Speaking..." : voiceState === "tap-to-play" ? "Tap Play to hear my reply." : "Listening… speak whenever you're ready."}</p>}
-  {voiceMessages.length > 0 && <div className="voice-chat-transcript" aria-live="polite">
-    {voiceMessages.map((item, index) => <div className={item.role === "user" ? "voice-chat-message user" : "voice-chat-message assistant"} key={index}>
-      <strong>{item.role === "user" ? "You" : "ScamShield"}</strong><p>{item.content}</p>
-    </div>)}
-  </div>}
-  {audioUrl && <audio
-    ref={voiceAudioRef}
-    className="voice-player"
-    controls
-    autoPlay={voiceQuestionReply}
-    preload="auto"
-    src={audioUrl}
-    onPlay={() => { if (voiceQuestionReply) setVoiceState("speaking"); }}
-    onEnded={() => {
-      if (voiceQuestionReply && voiceActiveRef.current) {
-        setVoiceState("listening");
-        setProcessingVoiceQuestion(false);
-        beginVoiceActivityDetection();
-      }
-    }}
-  >Your browser does not support audio playback.</audio>}
-</div>
-
 <div className="audio-upload">
   <div className="audio-heading">
     <span> <ScanSearch size={17} /> </span>
@@ -729,6 +694,50 @@ async function downloadPDFReport() {
               <div className="report-section"><h3>What you should do</h3><ul className="actions">{result.recommended_actions?.map((a, i) => <li key={i}><CheckCircle2 size={16} />{a}</li>)}</ul></div>
               <p className="disclaimer">{result.disclaimer}</p>
             </div>}
+          </div>
+        </section>
+        <section className="doubt-section">
+          <div className="doubt-section-heading">
+            <div className="doubt-icon"><Mic size={21} /></div>
+            <div>
+              <div className="step-label">03 / ASK &amp; UNDERSTAND</div>
+              <h2>Have a doubt? Talk to ScamShield.</h2>
+              <p>Use this space for questions and explanations. It is separate from checking suspicious messages and generating safety reports.</p>
+            </div>
+          </div>
+                    <div className="voice-question-card">
+            <div className="audio-heading">
+              <span><Mic size={18} /></span>
+              <div>
+                <strong>Talk to ScamShield</strong>
+                <p>Speak naturally in English, Hindi or Telugu. I'll listen, reply aloud and keep listening until you end the conversation.</p>
+              </div>
+            </div>
+            <button className={recordingQuestion ? "voice-question-button recording" : "voice-question-button"} onClick={toggleVoiceQuestion}>
+              {recordingQuestion ? <><MicOff size={18} /> End conversation</> : <><Mic size={18} /> Start voice conversation</>}
+            </button>
+            {recordingQuestion && <p className="voice-recording-status"><span /> {voiceState === "thinking" ? "Thinking..." : voiceState === "speaking" ? "Speaking..." : voiceState === "tap-to-play" ? "Tap Play to hear my reply." : "Listening… speak whenever you're ready."}</p>}
+            {voiceMessages.length > 0 && <div className="voice-chat-transcript" aria-live="polite">
+              {voiceMessages.map((item, index) => <div className={item.role === "user" ? "voice-chat-message user" : "voice-chat-message assistant"} key={index}>
+                <strong>{item.role === "user" ? "You" : "ScamShield"}</strong><p>{item.content}</p>
+              </div>)}
+            </div>}
+            {audioUrl && <audio
+              ref={voiceAudioRef}
+              className="voice-player"
+              controls
+              autoPlay={voiceQuestionReply}
+              preload="auto"
+              src={audioUrl}
+              onPlay={() => { if (voiceQuestionReply) setVoiceState("speaking"); }}
+              onEnded={() => {
+                if (voiceQuestionReply && voiceActiveRef.current) {
+                  setVoiceState("listening");
+                  setProcessingVoiceQuestion(false);
+                  beginVoiceActivityDetection();
+                }
+              }}
+            >Your browser does not support audio playback.</audio>}
           </div>
         </section>
         <footer><span>SCAMSHIELD · DIGITAL SAFETY</span><span>Pause before you pay.</span></footer>
