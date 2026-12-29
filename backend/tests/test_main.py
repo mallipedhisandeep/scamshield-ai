@@ -107,7 +107,7 @@ def test_bulbul_v4_request_uses_language_specific_personas_and_risk_pace():
     ))
 
     assert low["model"] == "bulbul:v4-flash"
-    assert low["speaker"] == "sanchita_en_companion"
+    assert low["speaker"] == "aparna_en_companion"
     assert low["pace"] == 0.9
     assert high["speaker"] == "priya_hi_recovery"
     assert high["pace"] == 1.1
