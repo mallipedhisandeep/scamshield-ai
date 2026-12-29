@@ -14,11 +14,18 @@ router = APIRouter()
 SARVAM_CHAT_URL = "https://api.sarvam.ai/v2/chat/completions"
 SARVAM_TRANSLATE_URL = "https://api.sarvam.ai/translate"
 NOT_PROVIDED = "Not provided"
+ALLOWED_EVIDENCE_ITEMS = {
+    "Screenshots of chats, profiles, websites or payment requests",
+    "Transaction receipts or bank statements showing the disputed transfer",
+    "Call logs and available call details",
+    "SMS, WhatsApp messages and emails related to the incident",
+}
 
 
 class ReportHelperRequest(BaseModel):
     story: str = Field(min_length=1, max_length=8000)
     language: Literal["English", "Hindi", "Telugu"] = "English"
+    evidence_items: list[str] = Field(default_factory=list, max_length=4)
 
 
 def redact_sensitive_text(value: str) -> str:
@@ -86,7 +93,7 @@ async def translate_story_to_english(client: httpx.AsyncClient, story: str, lang
     return "\n".join(translated_chunks)
 
 
-def normalize_report(data: dict, safe_story: str) -> dict:
+def normalize_report(data: dict, safe_story: str, evidence_items: list[str] | None = None) -> dict:
     fields = (
         "incident_timeline",
         "incident_date_time",
@@ -121,6 +128,13 @@ def normalize_report(data: dict, safe_story: str) -> dict:
             "I can provide the available supporting evidence.\n\n"
             "Sincerely,\n[Your name]"
         )
+    selected_evidence = [item for item in (evidence_items or []) if item in ALLOWED_EVIDENCE_ITEMS]
+    if selected_evidence:
+        draft += (
+            "\n\nSupporting evidence (items the complainant marked as available; "
+            "not independently verified):\n"
+            + "\n".join(f"- {item}" for item in selected_evidence)
+        )
     normalized["complaint_draft"] = draft
     return normalized
 
@@ -148,6 +162,10 @@ Do not include the person's full story outside the facts needed for the complain
 Return one JSON object with exactly these string keys:
 incident_timeline, incident_date_time, amount_lost, payment_method, bank_or_app, transaction_reference, scammer_contact, complaint_draft.
 """
+    selected_evidence = list(dict.fromkeys(
+        item for item in payload.evidence_items if item in ALLOWED_EVIDENCE_ITEMS
+    ))
+
     try:
         async with httpx.AsyncClient(timeout=75.0) as client:
             english_story = await translate_story_to_english(client, story, payload.language, api_key)
@@ -162,7 +180,9 @@ incident_timeline, incident_date_time, amount_lost, payment_method, bank_or_app,
                             "role": "user",
                             "content": (
                                 f"Original story ({payload.language}), with secrets redacted:\n{story}\n\n"
-                                f"English translation for assistance (not additional evidence):\n{english_story}"
+                                f"English translation for assistance (not additional evidence):\n{english_story}\n\n"
+                                f"Evidence items explicitly marked as available by the user (not independently verified): "
+                                f"{json.dumps(selected_evidence, ensure_ascii=False)}"
                             ),
                         },
                     ],
@@ -186,7 +206,7 @@ incident_timeline, incident_date_time, amount_lost, payment_method, bank_or_app,
         parsed = json.loads(raw)
         if not isinstance(parsed, dict):
             raise ValueError("Invalid JSON object")
-        report = normalize_report(parsed, story)
+        report = normalize_report(parsed, story, selected_evidence)
     except (ValueError, TypeError, KeyError, IndexError, json.JSONDecodeError):
         raise HTTPException(status_code=502, detail="Sarvam returned an invalid report draft. Please try again.")
 
