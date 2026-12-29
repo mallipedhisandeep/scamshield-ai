@@ -1427,3 +1427,35 @@ button:focus-visible{outline:3px solid rgba(66,137,240,.34);outline-offset:3px}
   .spot-scam-choices>div{gap:9px}
   .spot-scam-choices button{min-height:62px}
 }
+
+
+/* Optional accessibility setting for spoken guidance. */
+.elder-mode-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 0 0 16px;
+  padding: 10px 12px;
+  border: 1px solid rgba(100, 116, 139, 0.24);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.72);
+  cursor: pointer;
+}
+.elder-mode-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: #3979e8;
+}
+.elder-mode-toggle span {
+  display: grid;
+  gap: 2px;
+}
+.elder-mode-toggle strong {
+  color: #24334a;
+  font-size: 13px;
+}
+.elder-mode-toggle small {
+  color: #718096;
+  font-size: 11px;
+}
