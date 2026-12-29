@@ -3,6 +3,7 @@ import { useAuth } from "./lib/AuthContext.jsx";
 import ProfileSettings from "./ProfileSettings.jsx";
 import FamilyWarning from "./FamilyWarning.jsx";
 import SpotTheScam from "./SpotTheScam.jsx";
+import ReportHelper from "./ReportHelper.jsx";
 import { supabase } from "./lib/supabase";
 import {
   ShieldCheck,
@@ -619,6 +620,7 @@ async function downloadPDFReport() {
           <h1>Pause. Check.<br /><span>Stay protected.</span></h1>
           <p className="hero-copy">Not sure about a message? Let ScamShield explain the warning signs before you take action.</p>
         </section>
+        <ReportHelper />
 
         <section className="doubt-section">
           <div className="doubt-section-heading">
