@@ -1265,3 +1265,32 @@ button:focus-visible{outline:3px solid rgba(66,137,240,.34);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* One-question voice assistant */
+.voice-question-card{
+  margin-top:18px;padding:17px;border:1px solid rgba(91,145,226,.28);
+  border-radius:16px;background:linear-gradient(135deg,rgba(235,244,255,.88),rgba(246,241,255,.82));
+  box-shadow:0 10px 28px rgba(62,105,170,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+.voice-question-card .audio-heading>span{
+  display:grid;place-items:center;width:38px;height:38px;border-radius:12px;
+  color:#347fe9;background:rgba(255,255,255,.76);border:1px solid rgba(91,145,226,.2)
+}
+.voice-question-button{
+  display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;
+  margin-top:13px;padding:12px 16px;border:1px solid rgba(65,125,224,.35);border-radius:12px;
+  color:#fff;background:linear-gradient(110deg,#347fe9,#7658d8);font-size:13px;font-weight:800;
+  cursor:pointer;box-shadow:0 7px 18px rgba(67,111,205,.2);transition:transform .18s,box-shadow .18s,opacity .18s
+}
+.voice-question-button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 10px 22px rgba(67,111,205,.27)}
+.voice-question-button:disabled{opacity:.6;cursor:wait}
+.voice-question-button.recording{background:linear-gradient(110deg,#d9485f,#ed795d);border-color:rgba(217,72,95,.35);animation:voicePulse 1.4s ease-in-out infinite}
+.voice-recording-status{display:flex;align-items:center;gap:8px;margin:10px 2px 0;color:#c34e60;font-size:11px;font-weight:700}
+.voice-recording-status span{width:8px;height:8px;border-radius:50%;background:#e34d61;box-shadow:0 0 0 4px rgba(227,77,97,.13)}
+.voice-transcript{margin-top:12px;padding:11px 12px;border:1px solid rgba(91,145,226,.18);border-radius:11px;background:rgba(255,255,255,.65)}
+.voice-transcript strong{font-size:11px;color:#347fe9}
+.voice-transcript p{margin:5px 0 0;color:var(--text,#26384d);font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+@keyframes voicePulse{50%{box-shadow:0 0 0 5px rgba(217,72,95,.12)}}
+@media(prefers-reduced-motion:reduce){.voice-question-button.recording{animation:none}}
+@media(max-width:520px){.voice-question-card{padding:13px}.voice-question-button{min-height:48px}}
