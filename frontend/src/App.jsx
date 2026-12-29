@@ -563,7 +563,7 @@ async function downloadPDFReport() {
   setError("");
   setDownloadingPdf(true);
   try {
-    const inputType = audioFile ? "audio" : imageFile ? "image" : "text";
+    const inputType = activePage === "audio" ? "audio" : activePage === "screenshot" ? "image" : "text";
     let imageData = null;
     if (inputType === "image" && imageFile) {
       imageData = await new Promise((resolve, reject) => {
