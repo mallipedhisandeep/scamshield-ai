@@ -458,11 +458,7 @@ async function downloadPDFReport() {
   </button>
   {recordingQuestion && <p className="voice-recording-status"><span /> Recording your question. Press Stop when you finish.</p>}
   {voiceTranscript && <div className="voice-transcript"><strong>You asked</strong><p>{voiceTranscript}</p></div>}
-  {audioUrl && result && <div className="voice-reply-controls">
-    <p className="image-hint">Short spoken answer. Use the controls to pause, stop or replay.</p>
-    <audio ref={voiceAudioRef} className="voice-player" controls autoPlay preload="auto" src={audioUrl} />
-    <button type="button" className="transcribe-button" onClick={() => { if (voiceAudioRef.current) { voiceAudioRef.current.pause(); voiceAudioRef.current.currentTime = 0; } }}>Stop spoken answer</button>
-  </div>}
+
 </div>
 
 <div className="audio-upload">
@@ -543,7 +539,7 @@ async function downloadPDFReport() {
                 <button className="transcribe-button" onClick={generateVoiceWarning} disabled={speaking}>
                   {speaking ? <><LoaderCircle className="spin" size={17} /> Creating voice warning...</> : <><AudioLines size={17} /> Listen to safety warning</>}
                 </button>
-                {audioUrl && !voiceQuestionReply && <audio className="voice-player" controls preload="none" src={audioUrl}>Your browser does not support audio playback.</audio>}
+                {audioUrl && <audio ref={voiceAudioRef} className="voice-player" controls autoPlay={voiceQuestionReply} preload="auto" src={audioUrl}>Your browser does not support audio playback.</audio>}
                 <p className="image-hint">Spoken warning in {language}, powered by Sarvam Bulbul.</p>
               </div>
               <div className="report-section"><h3>Warning signs found</h3>
