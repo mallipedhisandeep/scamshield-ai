@@ -56,7 +56,15 @@ The backend keeps the risk label aligned with the score: Low (0–29), Medium (3
 - Change the account password for email/password accounts.
 - Sign out.
 
-### 7. Personal analysis history
+### 7. Downloadable PDF reports
+- Download a PDF copy of a completed analysis directly from the report panel.
+- Text reports include the submitted text and full ScamShield analysis.
+- Screenshot reports include the original uploaded image (when it can be decoded) and the extracted/submitted text, followed by the analysis.
+- Audio reports include the transcript used for analysis. The original audio recording is intentionally not embedded.
+- PDFs include the risk score and level, summary, detected warning signs and evidence, recommended actions, disclaimer, and generation timestamp.
+- PDF files are generated on demand by the backend and are not stored by ScamShield.
+
+### 8. Personal analysis history
 - Save completed analyses to Supabase.
 - Store the input type, selected explanation language, submitted text, risk score and level, summary, full analysis result, and timestamp.
 - View recent reports from the account menu.
@@ -255,7 +263,7 @@ The production build is generated in `frontend/dist`.
 | POST | `/api/analyze` | Analyse submitted message text |
 | POST | `/api/parse-image` | Extract text from a screenshot |
 | POST | `/api/transcribe` | Transcribe an audio recording |
-| POST | `/api/speak-warning` | Generate a spoken safety warning |
+| POST | `/api/speak-warning` | Generate a spoken safety warning |\n| POST | `/api/report/pdf` | Generate and download a PDF report |
 
 ### Example: analyse text
 
@@ -279,7 +287,7 @@ The backend uses the Sarvam Chat Completions endpoint. The API key is read only 
 ## Privacy and security
 
 - Keep the Sarvam API key on the backend. Never commit API keys, OAuth client secrets, service-role keys, or private environment files.
-- The frontend uses the Supabase publishable/anon key. Do not use a Supabase service-role key in the browser.
+- The frontend uses the Supabase publishable/anon key. Do not use a Supabase service-role key in the browser.\n- PDF generation is request-based and temporary; generated PDFs are returned to the browser and are not persisted on the backend.
 - Enable and verify Supabase RLS for analysis history. Client-side filtering is not a security boundary.
 - Restrict avatar uploads to each authenticated user's own storage folder.
 - Remove names, phone numbers, account details, OTPs, passwords, and other private information before submitting test content.
@@ -290,7 +298,7 @@ The backend uses the Sarvam Chat Completions endpoint. The API key is read only 
 - The risk score is heuristic and is not a statistically calibrated probability of fraud.
 - A low score, missing warning signs, or a clean-looking report does not establish that a message or sender is genuine.
 - ScamShield cannot guarantee detection of every scam, verify a sender's identity, certify URLs as safe, or replace official verification.
-- Screenshot extraction and speech transcription depend on image/audio quality and the upstream Sarvam services.
+- Screenshot extraction and speech transcription depend on image/audio quality and the upstream Sarvam services. PDF reports do not embed the original audio file; they include the transcript used for analysis. Screenshot embedding may fall back to extracted text if an uploaded image cannot be decoded.
 - Analysis history and profile-picture functionality depend on correct Supabase Auth, database, RLS, and Storage configuration.
 - Availability of each AI feature depends on the configured Sarvam account, model access, and API credits.
 
