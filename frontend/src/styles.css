@@ -1570,3 +1570,16 @@ button:focus-visible{outline:3px solid rgba(66,137,240,.34);outline-offset:3px}
 .dashboard-section-title>span{color:#53685e!important}
 .dashboard-welcome .hero-copy{color:#52665e!important}
 @media(max-width:760px){.history-page-list{grid-template-columns:1fr}.standalone-page-heading{align-items:flex-start;flex-direction:column}.profile-inline .profile-modal{padding:18px}}
+
+
+/* Keep the overview compact so the actual tools appear without excessive scrolling. */
+.dashboard-welcome{padding:8px 4px 18px!important;gap:18px}
+.dashboard-welcome h1{font-size:clamp(30px,3.2vw,42px)!important;line-height:1.08!important;margin:8px 0!important}
+.dashboard-welcome .hero-copy{margin:8px 0 0!important;font-size:13px!important;line-height:1.5!important}
+.dashboard-shield{width:145px;min-height:112px;border-radius:20px;gap:8px}
+.dashboard-shield svg{width:42px;height:42px}
+.dashboard-section-title{margin:2px 0 13px!important}
+.feature-card{min-height:184px;padding:18px}
+.feature-icon{margin-bottom:12px}
+.feature-card-foot{padding-top:12px}
+@media(max-width:760px){.dashboard-welcome{padding:4px 0 17px!important}.dashboard-welcome h1{font-size:31px!important}.feature-card{min-height:172px}}
