@@ -592,7 +592,7 @@ async def download_report_pdf(payload: PDFReportRequest):
         story.append(Paragraph("Original audio recording is not embedded in this PDF. The transcript used for analysis is included below.", styles["SmallSafe"]))
     story.append(Paragraph("Submitted text / transcript", styles["SectionBlue"]))
     safe_input = html.escape(payload.input_text.strip() or "No text was supplied.")
-    story.append(Paragraph(safe_input.replace("\\n", "<br/>"), styles["BodySafe"]))
+    story.append(Paragraph(safe_input.replace("\n", "<br/>"), styles["BodySafe"]))
     story.append(Paragraph("Analysis summary", styles["SectionBlue"]))
     story.append(Paragraph(html.escape(payload.report.summary), styles["BodySafe"]))
     story.append(Paragraph("Warning signs found", styles["SectionBlue"]))
