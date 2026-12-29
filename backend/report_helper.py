@@ -24,21 +24,19 @@ def redact_sensitive_text(value: str) -> str:
     """Remove secrets before they are sent to Sarvam or returned to the browser."""
     text = value or ""
     text = re.sub(
-        r"(?i)\b(otp|one[- ]time password|verification code|security code|pin|upi pin|cvv)\b"
-        r"(\s*(?:is|was|:|=)?\s*)\d[\d\s-]{2,17}\b",
+        r"(?i)(otp|one[- ]time password|verification code|security code|pin|upi pin|cvv|ओटीपी|पिन|సీక్రెట్ కోడ్|ఓటీపీ|పిన్|సీవీవీ)"
+        r"(\s*(?:is|was|:|=|है|हैं|అంటే)?\s*)\d[\d\s-]{2,17}\b",
         r"\1\2[REDACTED]",
         text,
     )
     text = re.sub(
-        r"(?i)\b(password|passcode)\b(\s*(?:is|was|:|=)\s*)[^\s,;]+",
+        r"(?i)(password|passcode|पासवर्ड|పాస్‌వర్డ్)(\s*(?:is|was|:|=|है|అంటే)\s*)[^\s,;]+",
         r"\1\2[REDACTED]",
         text,
     )
-    text = re.sub(r"\b\d(?:[\s-]?\d){11}\b", "[REDACTED]", text)
-    text = re.sub(r"\b\d(?:[\s-]?\d){12,18}\b", "[REDACTED]", text)
     text = re.sub(
-        r"(?i)\b(account number|a/c number|card number|debit card|credit card|aadhaar number)\b"
-        r"(\s*(?:is|was|ending in|:|=)?\s*)[\dXx*][\d\sXx*-]{3,24}",
+        r"(?i)(account number|a/c number|card number|debit card|credit card|aadhaar number|aadhaar|आधार नंबर|आधार संख्या|ఆధార్ నంబర్|ఆధార్ సంఖ్య)"
+        r"(\s*(?:is|was|ending in|:|=|है|అంటే)?\s*)[\dXx*][\d\sXx*-]{3,24}",
         r"\1\2[REDACTED]",
         text,
     )
