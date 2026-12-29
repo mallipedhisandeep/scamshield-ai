@@ -3,6 +3,9 @@ import json
 import os
 import re
 import asyncio
+import html
+from io import BytesIO
+from datetime import datetime, timezone
 from typing import Literal
 
 import httpx
@@ -10,6 +13,14 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, model_validator
+from PIL import Image
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_CENTER
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.lib.utils import ImageReader
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image as PDFImage, KeepTogether
 
 load_dotenv()
 
@@ -490,5 +501,134 @@ async def speak_warning(payload: SpeakWarningRequest):
         headers={
             "Cache-Control": "no-store",
             "X-TTS-Model": "bulbul:v3",
+        },
+    )
+
+
+class PDFReportRequest(BaseModel):
+    input_type: Literal["text", "image", "audio"]
+    input_text: str = Field(default="", max_length=8000)
+    language: Literal["English", "Telugu", "Hindi"] = "English"
+    report: Analysis
+    image_data: str | None = Field(default=None, max_length=15_000_000)
+    image_name: str | None = Field(default=None, max_length=180)
+
+
+@app.post("/api/report/pdf")
+async def download_report_pdf(payload: PDFReportRequest):
+    """Create a downloadable, temporary PDF containing the submitted input and analysis."""
+    buffer = BytesIO()
+    styles = getSampleStyleSheet()
+    styles.add(ParagraphStyle(
+        name="ReportTitle", parent=styles["Title"], fontName="Helvetica-Bold",
+        fontSize=22, leading=27, textColor=colors.HexColor("#193454"),
+        alignment=TA_CENTER, spaceAfter=5,
+    ))
+    styles.add(ParagraphStyle(
+        name="Subtle", parent=styles["Normal"], fontSize=8, leading=12,
+        textColor=colors.HexColor("#64748b"),
+    ))
+    styles.add(ParagraphStyle(
+        name="SectionBlue", parent=styles["Heading2"], fontSize=12, leading=16,
+        textColor=colors.HexColor("#245fae"), spaceBefore=12, spaceAfter=6,
+    ))
+    styles.add(ParagraphStyle(
+        name="BodySafe", parent=styles["BodyText"], fontSize=9, leading=14,
+        textColor=colors.HexColor("#26384d"), wordWrap="CJK",
+    ))
+    styles.add(ParagraphStyle(
+        name="SmallSafe", parent=styles["BodyText"], fontSize=8, leading=12,
+        textColor=colors.HexColor("#52647a"), wordWrap="CJK",
+    ))
+    story = [
+        Paragraph("ScamShield Safety Report", styles["ReportTitle"]),
+        Paragraph("Pause. Check. Stay protected.", styles["Subtle"]),
+        Spacer(1, 7 * mm),
+    ]
+    level_colors = {
+        "low": colors.HexColor("#dceeff"),
+        "medium": colors.HexColor("#fff0c9"),
+        "high": colors.HexColor("#ffe0e3"),
+    }
+    level = payload.report.risk_level
+    score_table = Table([[
+        Paragraph(f"<b>{level.upper()} RISK</b><br/><font size='9'>Heuristic risk indicator</font>", styles["BodySafe"]),
+        Paragraph(f"<font size='25'><b>{payload.report.risk_score}</b></font><font size='10'> / 100</font>", styles["BodySafe"]),
+    ]], colWidths=[105 * mm, 55 * mm])
+    score_table.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), level_colors[level]),
+        ("BOX", (0, 0), (-1, -1), 0.7, colors.HexColor("#cbd5e1")),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 12),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+        ("TOPPADDING", (0, 0), (-1, -1), 10),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+    ]))
+    story.extend([score_table, Spacer(1, 4 * mm)])
+    story.append(Paragraph(
+        f"Input type: {html.escape(payload.input_type.title())} &nbsp;&nbsp; | &nbsp;&nbsp; "
+        f"Explanation language: {html.escape(payload.language)}",
+        styles["Subtle"],
+    ))
+    story.append(Paragraph("Original submission", styles["SectionBlue"]))
+    if payload.input_type == "image" and payload.image_data:
+        try:
+            encoded = payload.image_data.split(",", 1)[-1]
+            raw_image = base64.b64decode(encoded, validate=True)
+            with Image.open(BytesIO(raw_image)) as source_image:
+                source_image = source_image.convert("RGB")
+                source_image.thumbnail((1400, 1800))
+                image_buffer = BytesIO()
+                source_image.save(image_buffer, format="JPEG", quality=88)
+                image_buffer.seek(0)
+            picture = PDFImage(ImageReader(image_buffer), width=150 * mm, height=180 * mm, kind="proportional")
+            picture.hAlign = "LEFT"
+            story.extend([picture, Spacer(1, 3 * mm)])
+        except Exception:
+            story.append(Paragraph("The uploaded image could not be embedded. The extracted message text is included below.", styles["SmallSafe"]))
+    elif payload.input_type == "audio":
+        story.append(Paragraph("Original audio recording is not embedded in this PDF. The transcript used for analysis is included below.", styles["SmallSafe"]))
+    story.append(Paragraph("Submitted text / transcript", styles["SectionBlue"]))
+    safe_input = html.escape(payload.input_text.strip() or "No text was supplied.")
+    story.append(Paragraph(safe_input.replace("\\n", "<br/>"), styles["BodySafe"]))
+    story.append(Paragraph("Analysis summary", styles["SectionBlue"]))
+    story.append(Paragraph(html.escape(payload.report.summary), styles["BodySafe"]))
+    story.append(Paragraph("Warning signs found", styles["SectionBlue"]))
+    if payload.report.detected_tactics:
+        for tactic in payload.report.detected_tactics:
+            block = (
+                f"<b>{html.escape(tactic.name)}</b><br/>"
+                f"<i>Evidence:</i> {html.escape(tactic.evidence)}<br/>"
+                f"{html.escape(tactic.explanation)}"
+            )
+            story.append(KeepTogether([Paragraph(block, styles["BodySafe"]), Spacer(1, 3 * mm)]))
+    else:
+        story.append(Paragraph("No clear scam tactic was identified in the submitted text. Stay cautious.", styles["BodySafe"]))
+    story.append(Paragraph("Recommended actions", styles["SectionBlue"]))
+    for action in payload.report.recommended_actions:
+        story.append(Paragraph("• " + html.escape(action), styles["BodySafe"]))
+    story.extend([
+        Paragraph("Important note", styles["SectionBlue"]),
+        Paragraph(html.escape(payload.report.disclaimer), styles["SmallSafe"]),
+        Spacer(1, 5 * mm),
+        Paragraph(
+            "Generated by ScamShield on " + datetime.now(timezone.utc).strftime("%d %b %Y, %H:%M UTC")
+            + ". The score is a heuristic indicator, not a probability of fraud. A low score does not prove safety.",
+            styles["Subtle"],
+        ),
+    ])
+    document = SimpleDocTemplate(
+        buffer, pagesize=A4, rightMargin=18 * mm, leftMargin=18 * mm,
+        topMargin=16 * mm, bottomMargin=16 * mm,
+        title="ScamShield Safety Report", author="ScamShield",
+    )
+    document.build(story)
+    pdf_bytes = buffer.getvalue()
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": 'attachment; filename="scamshield-report.pdf"',
+            "Cache-Control": "no-store",
         },
     )
