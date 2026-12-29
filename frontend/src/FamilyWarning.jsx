@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useLanguage } from "./LanguageContext.jsx";
 
 const SAFETY = {
   English: {
@@ -67,9 +68,9 @@ function describeMessage(input = "", result = {}) {
   };
 }
 
-export default function FamilyWarning({ result, reportLanguage = "English", inputText = "" }) {
+export default function FamilyWarning({ result, inputText = "" }) {
+  const { language, t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
-  const [language, setLanguage] = useState(["English", "Hindi", "Telugu"].includes(reportLanguage) ? reportLanguage : "English");
   const [warning, setWarning] = useState("");
   const [error, setError] = useState("");
   const description = useMemo(() => describeMessage(inputText, result), [inputText, result]);
@@ -86,34 +87,30 @@ export default function FamilyWarning({ result, reportLanguage = "English", inpu
       await navigator.clipboard.writeText(warning);
       setError("");
     } catch {
-      setError("Could not copy automatically. Please select and copy the warning text.");
+      setError(t("Could not copy automatically. Please select and copy the warning text."));
     }
   }
 
   const whatsappUrl = "https://wa.me/?text=" + encodeURIComponent(warning);
 
   return (
-    <section className="family-warning" aria-label="Warn my family">
+    <section className="family-warning" aria-label={t("Warn my family")}>
       {!expanded ? (
-        <button type="button" className="family-warning-trigger" onClick={openPreview}>Warn my family</button>
+        <button type="button" className="family-warning-trigger" onClick={openPreview}>{t("Warn my family")}</button>
       ) : (
         <div className="family-warning-panel">
           <div className="family-warning-heading">
-            <div><h3>Warn my family</h3><p>Review and edit this warning before sharing.</p></div>
-            <button type="button" className="family-warning-close" onClick={() => setExpanded(false)} aria-label="Close warning preview">×</button>
+            <div><h3>{t("Warn my family")}</h3><p>{t("Review and edit this warning before sharing.")}</p></div>
+            <button type="button" className="family-warning-close" onClick={() => setExpanded(false)} aria-label={t("Close warning preview")}>×</button>
           </div>
-          <label className="family-warning-label" htmlFor="family-warning-language">Warning language</label>
-          <select id="family-warning-language" value={language} onChange={event => { setLanguage(event.target.value); setWarning(`Scam alert: ${description[event.target.value]} ${SAFETY[event.target.value][description.kind]}`); setError(""); }}>
-            <option>English</option><option>Hindi</option><option>Telugu</option>
-          </select>
-          <label className="family-warning-label" htmlFor="family-warning-text">Editable message</label>
+          <label className="family-warning-label" htmlFor="family-warning-text">{t("Editable message")}</label>
           <textarea id="family-warning-text" value={warning} onChange={event => setWarning(event.target.value)} rows={5} maxLength={1000} />
           {error && <p className="family-warning-error" role="alert">{error}</p>}
           <div className="family-warning-actions">
-            <a href={warning.trim() ? whatsappUrl : undefined} target="_blank" rel="noopener noreferrer" onClick={event => { if (!warning.trim()) { event.preventDefault(); setError("Please enter a warning before sharing."); } }}>Share on WhatsApp</a>
-            <button type="button" onClick={copyWarning} disabled={!warning.trim()}>Copy</button>
+            <a href={warning.trim() ? whatsappUrl : undefined} target="_blank" rel="noopener noreferrer" onClick={event => { if (!warning.trim()) { event.preventDefault(); setError(t("Please enter a warning before sharing.")); } }}>{t("Share on WhatsApp")}</a>
+            <button type="button" onClick={copyWarning} disabled={!warning.trim()}>{t("Copy")}</button>
           </div>
-          <p className="family-warning-note">Nothing is sent until you choose a recipient and confirm in WhatsApp.</p>
+          <p className="family-warning-note">{t("Nothing is sent until you choose a recipient and confirm in WhatsApp.")}</p>
         </div>
       )}
     </section>

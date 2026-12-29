@@ -163,6 +163,13 @@ export default function SpotTheScam({ reportLanguage = "English", elderMode = fa
   const [language, setLanguage] = useState(["English", "Hindi", "Telugu"].includes(reportLanguage) ? reportLanguage : "English");
   useEffect(() => { if (["English", "Hindi", "Telugu"].includes(reportLanguage)) setLanguage(reportLanguage); }, [reportLanguage]);\n  const previousSetRef = useRef("");
   const [calls, setCalls] = useState(() => { const result = shuffledPracticeCalls(language, ""); previousSetRef.current = result.key; return result.selected; });
+  useEffect(() => {
+    const nextSet = shuffledPracticeCalls(language, previousSetRef.current);
+    previousSetRef.current = nextSet.key;
+    setCalls(nextSet.selected);
+    setRound(0); setChoice(null); setFinished(false); setScore(0);
+    stopAudio();
+  }, [language]);
   const [round, setRound] = useState(0);
   const [choice, setChoice] = useState(null);
   const [score, setScore] = useState(0);
@@ -290,23 +297,18 @@ export default function SpotTheScam({ reportLanguage = "English", elderMode = fa
         <div className="spot-scam-game" aria-labelledby="spot-scam-title">
           <div className="spot-scam-dialog">
             <div className="spot-scam-header">
-              <div><span className="spot-scam-kicker">PRACTICE EXAMPLE · FICTIONAL CALLS</span><h2 id="spot-scam-title">Spot the Scam</h2></div>
-              <button type="button" className="spot-scam-close" onClick={closeGame} aria-label="Close practice">×</button>
+              <div><span className="spot-scam-kicker">{t("PRACTICE EXAMPLE · FICTIONAL CALLS")}</span><h2 id="spot-scam-title">{t("Spot the Scam")}</h2></div>
+              <button type="button" className="spot-scam-close" onClick={closeGame} aria-label={t("Close practice")}>×</button>
             </div>
-            <label className="spot-scam-language">Language
-              <select value={language} onChange={event => { stopAudio(); const nextLanguage = event.target.value; setLanguage(nextLanguage); const nextSet = shuffledPracticeCalls(nextLanguage, previousSetRef.current); previousSetRef.current = nextSet.key; setCalls(nextSet.selected); setChoice(null); setFinished(false); setRound(0); setScore(0); }}>
-                <option>English</option><option>Hindi</option><option>Telugu</option>
-              </select>
-            </label>
             {!finished ? (
               <>
                 <div className="spot-scam-progress"><span>{t("Round")} {round + 1} {t("of")} 5</span><span>{t("Score")}: {score}</span></div>
                 <div className="spot-scam-progress-track"><span style={{ width: `${(round + 1) * 20}%` }} /></div>
                 <div className="spot-scam-call">
-                  <span className="spot-scam-example-label">PRACTICE EXAMPLE · NOT A REAL CALL</span>
+                  <span className="spot-scam-example-label">{t("PRACTICE EXAMPLE · NOT A REAL CALL")}</span>
                   <h3>{currentCall.title}</h3>
                   <p>{t("Listen to the fictional caller, or read the transcript.")}</p>
-                  {audioLoading && <p className="spot-scam-status">Preparing practice audio…</p>}
+                  {audioLoading && <p className="spot-scam-status">{t("Preparing practice audio…")}</p>}
                   {audioUrl && <audio ref={audioRef} src={audioUrl} controls preload="auto" />}
                   {audioError && <p className="spot-scam-audio-error" role="status">{audioError}</p>}
                   <button type="button" className="spot-scam-replay" onClick={replay} disabled={!audioUrl}>{t("Play call")}</button>
@@ -316,21 +318,21 @@ export default function SpotTheScam({ reportLanguage = "English", elderMode = fa
                   <div className="spot-scam-choices"><p>{t("What do you think?")}</p><div><button type="button" onClick={() => submitChoice("scam")}>{t("Scam")}</button><button type="button" onClick={() => submitChoice("safe")}>{t("Safe")}</button></div></div>
                 ) : (
                   <div className={`spot-scam-feedback ${choice === currentCall.type ? "correct" : "incorrect"}`}>
-                    <h3>{choice === currentCall.type ? "Correct!" : "Not quite."} This call is {currentCall.type === "scam" ? "a scam" : "safe"}.</h3>
+                    <h3>{choice === currentCall.type ? t("Correct!") : t("Not quite.")} {t("This call is")} {t(currentCall.type === "scam" ? "a scam" : "safe")}.</h3>
                     <strong>{t("Warning signs / what to notice")}</strong><p>{currentCall.signs}</p>
                     <strong>{t("What to do")}</strong><p>{currentCall.action}</p>
-                    <button type="button" className="spot-scam-next" onClick={nextRound}>{round === 4 ? "See my score" : "Next round"}</button>
+                    <button type="button" className="spot-scam-next" onClick={nextRound}>{round === 4 ? t("See my score") : t("Next round")}</button>
                   </div>
                 )}
               </>
             ) : (
               <div className="spot-scam-finish">
-                <span className="spot-scam-kicker">PRACTICE COMPLETE</span><h3>{t("Your score")}</h3><div className="spot-scam-score">{score}<small>/5</small></div>
-                <p>{score === 5 ? "Excellent work! You spotted all five practice calls." : score >= 3 ? "Good effort. Review the explanations to sharpen your scam-detection skills." : "Keep practising. Look for pressure, secrecy and requests for money or sensitive details."}</p>
+                <span className="spot-scam-kicker">{t("PRACTICE COMPLETE")}</span><h3>{t("Your score")}</h3><div className="spot-scam-score">{score}<small>/5</small></div>
+                <p>{score === 5 ? t("Excellent work! You spotted all five practice calls.") : score >= 3 ? t("Good effort. Review the explanations to sharpen your scam-detection skills.") : t("Keep practising. Look for pressure, secrecy and requests for money or sensitive details.")}</p>
                 <button type="button" className="spot-scam-next" onClick={startGame}>{t("Play again")}</button>
               </div>
             )}
-            <p className="spot-scam-disclaimer">All calls are fictional training examples. A “safe” answer does not verify a real caller’s identity.</p>
+            <p className="spot-scam-disclaimer">{t("All calls are fictional training examples. A “safe” answer does not verify a real caller’s identity.")}</p>
           </div>
         </div>
       )}

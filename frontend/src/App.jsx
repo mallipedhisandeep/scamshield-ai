@@ -613,13 +613,13 @@ async function downloadPDFReport() {
       <header className="topbar">
         <a className="brand" href="#"><span className="brand-icon"><ShieldCheck size={22} /></span><span>Scam<span className="brand-accent">Shield</span></span></a>
         <div className="account-area">
-          <span className="top-pill"><span className="live-dot" /> AI-powered protection</span>
+          <span className="top-pill"><span className="live-dot" /> {t("AI-powered protection")}</span>
           <button className="account-button" onClick={() => setAccountOpen(!accountOpen)}><UserRound size={17} /><span>{user.user_metadata?.full_name || user.email?.split("@")[0] || "Account"}</span></button>
           {accountOpen && <div className="account-menu">
             <div className="account-email">{user.email}</div>
-            <button onClick={async () => { navigateTo("history"); setAccountOpen(false); await loadHistory(); }}><History size={16} /> Analysis history</button>
-            <button onClick={() => { navigateTo("profile"); setAccountOpen(false); }}><UserRound size={16} /> Profile settings</button>
-            <button onClick={() => supabase.auth.signOut()}><LogOut size={16} /> Sign out</button>
+            <button onClick={async () => { navigateTo("history"); setAccountOpen(false); await loadHistory(); }}><History size={16} /> {t("Analysis history")}</button>
+            <button onClick={() => { navigateTo("profile"); setAccountOpen(false); }}><UserRound size={16} /> {t("Profile settings")}</button>
+            <button onClick={() => supabase.auth.signOut()}><LogOut size={16} /> {t("Sign out")}</button>
           </div>}
         </div>
       </header>
@@ -627,13 +627,13 @@ async function downloadPDFReport() {
 
       <main className="main" data-page={activePage}>
         {activePage === "history" && <section className="standalone-page history-page">
-          <div className="standalone-page-heading"><div><div className="step-label">YOUR ACCOUNT</div><h1>{t("Analysis History")}</h1><p>{t("Review and manage your previous scam checks and voice conversations.")}</p></div><button className="history-refresh" onClick={loadHistory}><History size={16}/> Refresh</button></div>
+          <div className="standalone-page-heading"><div><div className="step-label">{t("YOUR ACCOUNT")}</div><h1>{t("Analysis History")}</h1><p>{t("Review and manage your previous scam checks and voice conversations.")}</p></div><button className="history-refresh" onClick={loadHistory}><History size={16}/> Refresh</button></div>
           {historyError && <p className="auth-message error">{historyError}</p>}
           {historyItems.length === 0 ? <div className="history-empty standalone-empty"><History size={32}/><h3>{t("No saved reports yet")}</h3><p>{t("Your completed scam checks will appear here.")}</p></div> : <div className="history-page-list">
             {historyItems.map(item => <article className="history-item" key={item.id}>
-              <div className="history-item-top">{item.analysis_result?.type === "voice_conversation" ? <span className="risk-badge">Voice conversation</span> : <span className={"risk-badge " + item.risk_level}>{item.risk_level} risk · {item.risk_score}/100</span>}<span>{new Date(item.created_at).toLocaleString()}</span></div>
+              <div className="history-item-top">{item.analysis_result?.type === "voice_conversation" ? <span className="risk-badge">{t("Voice conversation")}</span> : <span className={"risk-badge " + item.risk_level}>{item.risk_level} risk · {item.risk_score}/100</span>}<span>{new Date(item.created_at).toLocaleString()}</span></div>
               {item.analysis_result?.type === "voice_conversation" ? <div className="history-conversation">{Array.isArray(item.analysis_result.messages) && item.analysis_result.messages.length > 0 ? item.analysis_result.messages.map((entry, index) => <p key={index}><strong>{entry.role === "user" ? "You" : "ScamShield"}:</strong> {entry.content}</p>) : item.input_text ? item.input_text.split(/\\n\\n/).filter(Boolean).map((line, index) => <p key={index}>{line}</p>) : <p className="history-transcript-empty">No transcript was saved for this older voice session.</p>}</div> : <p>{item.summary || item.input_text || "Scam analysis"}</p>}
-              <div className="history-item-bottom"><span>{item.analysis_result?.type === "voice_conversation" ? "Voice chat" : `${item.input_type} · ${item.language}`}</span><button onClick={() => deleteHistoryItem(item.id)}>{t("Delete")}</button></div>
+              <div className="history-item-bottom"><span>{item.analysis_result?.type === "voice_conversation" ? t("Voice chat") : `${item.input_type} · ${item.language}`}</span><button onClick={() => deleteHistoryItem(item.id)}>{t("Delete")}</button></div>
             </article>)}
           </div>}
         </section>}
@@ -647,9 +647,9 @@ async function downloadPDFReport() {
           <div className="dashboard-bottom-grid"><button className="dashboard-utility-card" onClick={()=>{navigateTo("history");loadHistory();}}><History size={20}/><span><strong>Analysis History</strong><small>{t("Review your previous checks")}</small></span><ChevronRight size={17}/></button><button className="dashboard-utility-card" onClick={()=>{navigateTo("profile");}}><Settings size={20}/><span><strong>Profile Settings</strong><small>{t("Manage your account")}</small></span><ChevronRight size={17}/></button></div>
         </section>}
         <section className="hero">
-          <div className="eyebrow"><Sparkles size={14} /> DIGITAL SAFETY, IN YOUR LANGUAGE</div>
-          <h1>{activePage === "text" ? <>Text<br/><span>Detection.</span></> : activePage === "audio" ? <>Audio<br/><span>Analysis.</span></> : activePage === "screenshot" ? <>Screenshot<br/><span>Analysis.</span></> : activePage === "ask" ? <>Ask It<br/><span>Out.</span></> : activePage === "report" ? <>I Got Scammed.<br/><span>Let's report it.</span></> : activePage === "practice" ? <>Spot the<br/><span>Scam.</span></> : <>Pause. Check.<br/><span>Stay protected.</span></>}</h1>
-          <p className="hero-copy">Not sure about a message? Let ScamShield explain the warning signs before you take action.</p>
+          <div className="eyebrow"><Sparkles size={14} /> {t("DIGITAL SAFETY, IN YOUR LANGUAGE")}</div>
+          <h1>{activePage === "text" ? <>{t("Text Detection.")}</> : activePage === "audio" ? <>{t("Audio Analysis.")}</> : activePage === "screenshot" ? <>{t("Screenshot Analysis.")}</> : activePage === "ask" ? <>{t("Ask It Out.")}</> : activePage === "report" ? <>{t("I Got Scammed")}<br/><span>{t("Let's report it.")}</span></> : activePage === "practice" ? <>{t("Spot the Scam")}</> : <>{t("Pause. Check.")}<br/><span>{t("Stay protected.")}</span></>}</h1>
+          <p className="hero-copy">{t("Not sure about a message? Let ScamShield explain the warning signs before you take action.")}</p>
         </section>
         <ReportHelper />
 
@@ -657,9 +657,9 @@ async function downloadPDFReport() {
           <div className="doubt-section-heading">
             <div className="doubt-icon"><Mic size={21} /></div>
             <div>
-              <div className="step-label">QUICK HELP · ASK &amp; UNDERSTAND</div>
-              <h2>Got a question? Ask ScamShield.</h2>
-              <p>Ask anything about suspicious messages, scam warning signs or how to stay safe. Talk naturally in English, Hindi or Telugu.</p>
+              <div className="step-label">{t("QUICK HELP · ASK & UNDERSTAND")}</div>
+              <h2>{t("Got a question? Ask ScamShield.")}</h2>
+              <p>{t("Ask anything about suspicious messages, scam warning signs or how to stay safe. Talk naturally in English, Hindi or Telugu.")}</p>
             </div>
           </div>
                     <div className="voice-question-card">
@@ -669,17 +669,17 @@ async function downloadPDFReport() {
                 checked={elderMode}
                 onChange={event => setElderMode(event.target.checked)}
               />
-              <span><strong>Elder mode</strong><small>Slower speech and one simple spoken instruction</small></span>
+              <span><strong>{t("Elder mode")}</strong><small>{t("Slower speech and one simple spoken instruction")}</small></span>
             </label>
             <div className="audio-heading">
               <span><Mic size={18} /></span>
               <div>
-                <strong>Talk to ScamShield</strong>
-                <p>Speak naturally in English, Hindi or Telugu. I'll listen, reply aloud and keep listening until you end the conversation.</p>
+                <strong>{t("Talk to ScamShield")}</strong>
+                <p>{t("Speak naturally in English, Hindi or Telugu. I'll listen, reply aloud and keep listening until you end the conversation.")}</p>
               </div>
             </div>
             <button className={recordingQuestion ? "voice-question-button recording" : "voice-question-button"} onClick={toggleVoiceQuestion}>
-              {recordingQuestion ? <><MicOff size={18} /> End conversation</> : <><Mic size={18} /> Start voice conversation</>}
+              {recordingQuestion ? <><MicOff size={18} /> {t("End conversation")}</> : <><Mic size={18} /> {t("Start voice conversation")}</>}
             </button>
             {recordingQuestion && <p className="voice-recording-status"><span /> {voiceState === "thinking" ? "Thinking..." : voiceState === "speaking" ? "Speaking..." : voiceState === "tap-to-play" ? "Tap Play to hear my reply." : "Listening… speak whenever you're ready."}</p>}
             {voiceMessages.length > 0 && <div className="voice-chat-transcript" aria-live="polite">
@@ -704,7 +704,7 @@ async function downloadPDFReport() {
                   beginVoiceActivityDetection();
                 }
               }}
-            >Your browser does not support audio playback.</audio>
+            >{t("Your browser does not support audio playback.")}</audio>
           </div>}
           <SpotTheScam reportLanguage={language} elderMode={elderMode} />
         </section>
@@ -801,23 +801,23 @@ async function downloadPDFReport() {
             <div className="textarea-footer"><button className="text-button" onClick={() => { setMessage(example); setResult(null); setError(""); }}>{t("Try a sample message")}</button><span>{message.length}/8000</span></div>
             <div className="controls">
               <label className="language-control"><Languages size={17} /><span>{t("Explain in")}</span>
-                <select value={language} onChange={e => setLanguage(e.target.value)}><option>English</option><option>Telugu</option><option>Hindi</option></select>
+                <strong>{t(language)}</strong>
               </label>
               <button className="analyze-button" onClick={analyze} disabled={loading || message.trim().length < 10}>
                 {loading ? <><LoaderCircle className="spin" size={18} /> Checking...</> : <>Analyse message <ScanSearch size={18} /></>}
               </button>
             </div>
             {error && <div className="error-box"><AlertTriangle size={17} />{error}</div>}
-            <p className="privacy-note"><ShieldCheck size={14} /> For your privacy, remove personal details before uploading messages, screenshots or recordings.</p>
+            <p className="privacy-note"><ShieldCheck size={14} /> {t("For your privacy, remove personal details before uploading messages, screenshots or recordings.")}</p>
           </div>
 
           <div className="result-card">
             {!result && !loading && <div className="empty-state"><div className="empty-icon"><ShieldCheck size={34} /></div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>{t("Your analysis appears here")}</h2><p>{t("Paste a message and select Analyse. ScamShield will look for pressure tactics, requests for sensitive information and other warning signs.")}</p><div className="empty-tags"><span>Risk assessment</span><span>Evidence</span><span>Next steps</span></div></div>}
-            {loading && <div className="empty-state"><LoaderCircle className="spin loading-icon" size={38} /><h2>Reviewing the message...</h2><p>ScamShield is checking the wording for common fraud indicators.</p></div>}
+            {loading && <div className="empty-state"><LoaderCircle className="spin loading-icon" size={38} /><h2>{t("Reviewing the message...")}</h2><p>{t("ScamShield is checking the wording for common fraud indicators.")}</p></div>}
             {result && <div className="report">
               <div className="report-top"><div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>{t("Analysis complete")}</h2></div><span className={`risk-badge ${level}`}>{level} risk</span></div>
               <button className="pdf-download-button" onClick={downloadPDFReport} disabled={downloadingPdf}>{downloadingPdf ? <><LoaderCircle className="spin" size={17} /> Preparing PDF...</> : <>{t("Download report as PDF")} <span aria-hidden="true">↓</span></>}</button>
-              <div className={`score-panel ${level}`}><div><span className="score-label">HEURISTIC RISK SCORE</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
+              <div className={`score-panel ${level}`}><div><span className="score-label">{t("HEURISTIC RISK SCORE")}</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
               <p className="summary">{result.summary}</p>
               {(level === "medium" || level === "high") && <FamilyWarning result={result} reportLanguage={language} inputText={message} />}
               <div className="voice-warning">
@@ -832,9 +832,9 @@ async function downloadPDFReport() {
                 autoPlay={false}
                 preload="auto"
                 src={audioUrl}
-              >Your browser does not support audio playback.</audio>
+              >{t("Your browser does not support audio playback.")}</audio>
             </div>}
-                <p className="image-hint">Safety warning and spoken doubt replies use this one shared audio player.</p>
+                <p className="image-hint">{t("Safety warning and spoken doubt replies use this one shared audio player.")}</p>
               </div>
               <div className="report-section"><h3>{t("Warning signs found")}</h3>
                 {result.detected_tactics?.length ? result.detected_tactics.map((t, i) => <div className="tactic" key={i}><div className="tactic-title"><AlertTriangle size={16} />{t.name}</div><blockquote>“{t.evidence}”</blockquote><p>{t.explanation}</p></div>) : <div className="no-signs"><CheckCircle2 size={17} /> No clear scam tactic was identified in this text. Stay cautious.</div>}
@@ -845,7 +845,7 @@ async function downloadPDFReport() {
           </div>
         </section>
 
-        <footer><span>SCAMSHIELD · DIGITAL SAFETY</span><span>Pause before you pay.</span></footer>
+        <footer><span>SCAMSHIELD · DIGITAL SAFETY</span><span>{t("Pause before you pay.")}</span></footer>
       </main>
       </div>
     </div>

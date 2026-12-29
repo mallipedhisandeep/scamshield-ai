@@ -78,11 +78,11 @@ export default function AuthPage() {
       <section className="auth-intro">
         <div className="eyebrow"><Sparkles size={14} /> DIGITAL SAFETY, IN YOUR LANGUAGE</div>
         <h1>{t("Pause. Check.")}<br /><span>{t("Stay protected.")}</span></h1>
-        <p>Understand suspicious messages, see potential warning signs and keep your personal safety reports together.</p>
+        <p>{t("Understand suspicious messages, see potential warning signs and keep your personal safety reports together.")}</p>
         <div className="auth-points">
-          <span><ShieldCheck size={17} /> Private account history</span>
+          <span><ShieldCheck size={17} /> {t("Private account history")}</span>
           <span><Languages size={17} /> English · తెలుగు · हिन्दी</span>
-          <span><History size={17} /> Your reports, whenever you need them</span>
+          <span><History size={17} /> {t("Your reports, whenever you need them")}</span>
         </div>
       </section>
       <section className="auth-card">

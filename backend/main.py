@@ -34,9 +34,7 @@ from report_helper import router as report_helper_router
 app = FastAPI(title="ScamShield API", version="0.1.0")
 app.include_router(report_helper_router)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[
+DEFAULT_FRONTEND_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
     "https://scamshield-ai-lovat-beta.vercel.app",
@@ -44,10 +42,18 @@ app.add_middleware(
     "https://scamshield-ai-git-main-mallipedhi-sandeep-s-projects.vercel.app",
     "https://scamshield-ai-20.netlify.app",
     "https://scamsheild-ai-20.netlify.app",
-],
+]
+# Add new production frontend domains through FRONTEND_ORIGINS in Render.
+# Keep this as an explicit allow-list; do not use wildcard origins.
+configured_origins = [origin.strip().rstrip("/") for origin in os.getenv("FRONTEND_ORIGINS", "").split(",") if origin.strip()]
+allowed_origins = list(dict.fromkeys(DEFAULT_FRONTEND_ORIGINS + configured_origins))
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
     allow_credentials=False,
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 

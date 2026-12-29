@@ -150,7 +150,7 @@ export default function ReportHelper() {
       setDraft(redactSensitiveText(data.complaint_draft || ""));
       setHasDraft(true);
     } catch (err) {
-      setError(err.message || "Report generation failed. Please try again.");
+      setError(err.message || t("Report generation failed. Please try again."));
     } finally {
       setGenerating(false);
     }
@@ -187,19 +187,19 @@ export default function ReportHelper() {
       <div className="report-helper-heading">
         <span className="report-helper-icon"><ShieldAlert size={22} /></span>
         <div>
-          <div className="report-helper-kicker">NEED HELP AFTER A SCAM?</div>
+          <div className="report-helper-kicker">{t("NEED HELP AFTER A SCAM?")}</div>
           <h2 id="report-helper-title">{t("I got scammed, help me report it")}</h2>
-          <p>Tell us what happened. ScamShield will prepare an editable complaint draft from the facts you provide.</p>
+          <p>{t("Tell us what happened. ScamShield will prepare an editable complaint draft from the facts you provide.")}</p>
         </div>
       </div>
 
       <div className="report-helper-emergency" role="alert">
-        <strong><AlertTriangle size={18} /> Act immediately if money was lost</strong>
-        <p>Call <b>1930</b> and contact your bank immediately to report the transaction and request help. Then report the incident at <a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in</a>.</p>
+        <strong><AlertTriangle size={18} /> {t("Act immediately if money was lost")}</strong>
+        <p>{t("Call")} <b>1930</b> {t("and contact your bank immediately to report the transaction and request help. Then report the incident at")} <a href="https://cybercrime.gov.in/" target="_blank" rel="noreferrer">cybercrime.gov.in</a>.</p>
       </div>
 
       <div className="report-helper-privacy">
-        <b>Privacy and safety:</b> Your story is sent to Sarvam AI for transcription (if you use voice), translation and drafting. ScamShield does not save it to its database or write it to app logs. Sensitive details are redacted from the transcript before report extraction. Never say or enter an OTP, PIN, password, CVV, Aadhaar number, or full account or card number.
+        <b>{t("Privacy and safety:")}</b> {t("Your story is sent to Sarvam AI for transcription (if you use voice), translation and drafting. ScamShield does not save it to its database or write it to app logs. Sensitive details are redacted from the transcript before report extraction. Never say or enter an OTP, PIN, password, CVV, Aadhaar number, or full account or card number.")}
       </div>
 
       <div className="report-helper-input">
@@ -211,37 +211,37 @@ export default function ReportHelper() {
             <option>Telugu</option>
           </select>
         </div>
-        <label htmlFor="report-helper-story">Describe what happened</label>
+        <label htmlFor="report-helper-story">{t("Describe what happened")}</label>
         <textarea
           id="report-helper-story"
           value={story}
           onChange={event => setStory(redactSensitiveText(event.target.value))}
           rows={5}
           maxLength={8000}
-          placeholder="For example: Someone called me claiming to be from my bank. They asked me to make a UPI payment, and money was deducted..."
+          placeholder={t("For example: Someone called me claiming to be from my bank. They asked me to make a UPI payment, and money was deducted...")}
         />
         <div className="report-helper-voice">
           <button type="button" className={recording ? "report-helper-secondary is-recording" : "report-helper-secondary"} onClick={toggleRecording}>
-            {recording ? <><MicOff size={17} /> Stop recording</> : <><Mic size={17} /> Record your story</>}
+            {recording ? <><MicOff size={17} /> {t("Stop recording")}</> : <><Mic size={17} /> {t("Record your story")}</>}
           </button>
           <label className="report-helper-file">
-            <Upload size={17} /> Choose audio
+            <Upload size={17} /> {t("Choose audio")}
             <input type="file" accept="audio/*,.wav,.mp3,.m4a,.webm,.ogg,.opus" onChange={event => setAudioFile(event.target.files?.[0] || null)} />
           </label>
           <button type="button" className="report-helper-secondary" onClick={transcribeStory} disabled={!audioFile || recording || transcribing}>
-            {transcribing ? "Transcribing..." : "Transcribe with Saaras"}
+            {transcribing ? t("Transcribing...") : t("Transcribe with Saaras")}
           </button>
         </div>
         {audioFile && <p className="report-helper-file-name">Selected recording: {audioFile.name}</p>}
         <button type="button" className="report-helper-primary" onClick={generateDraft} disabled={generating || recording || !story.trim()}>
-          {generating ? "Preparing your complaint..." : <><WandSparkles size={17} /> Generate complaint draft</>}
+          {generating ? t("Preparing your complaint...") : <><WandSparkles size={17} /> {t("Generate complaint draft")}</>}
         </button>
         {error && <p className="report-helper-error" role="alert">{error}</p>}
       </div>
 
       <div className="report-helper-evidence">
         <h3>{t("Evidence checklist")}</h3>
-        <p>Keep any evidence you already have. Do not delay contacting your bank or 1930 to collect it.</p>
+        <p>{t("Keep any evidence you already have. Do not delay contacting your bank or 1930 to collect it.")}</p>
         {EVIDENCE_ITEMS.map(item => (
           <label key={item}>
             <input
@@ -270,10 +270,10 @@ export default function ReportHelper() {
           <label className="report-helper-draft-label" htmlFor="report-helper-draft">{t("English complaint draft (editable)")}</label>
           <textarea id="report-helper-draft" className="report-helper-draft" value={draft} onChange={event => setDraft(redactSensitiveText(event.target.value))} rows={13} />
           <div className="report-helper-actions">
-            <button type="button" className="report-helper-primary" onClick={copyDraft}><Clipboard size={17} /> {copied ? <><Check size={16} /> Copied</> : "Copy complaint"}</button>
-            <button type="button" className="report-helper-secondary" onClick={downloadDraft}><Download size={17} /> Download .txt</button>
+            <button type="button" className="report-helper-primary" onClick={copyDraft}><Clipboard size={17} /> {copied ? <><Check size={16} /> {t("Copied")}</> : t("Copy complaint")}</button>
+            <button type="button" className="report-helper-secondary" onClick={downloadDraft}><Download size={17} /> {t("Download .txt")}</button>
           </div>
-          <p className="report-helper-no-submit">This is only a draft. ScamShield will not submit it to any authority or contact your bank.</p>
+          <p className="report-helper-no-submit">{t("This is only a draft. ScamShield will not submit it to any authority or contact your bank.")}</p>
         </div>
       )}
     </section>
