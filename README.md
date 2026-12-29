@@ -1,15 +1,97 @@
 # ScamShield
 
-ScamShield is a multilingual scam-awareness prototype. It analyses pasted message text and explains possible warning signs with practical safety steps.
+**Pause. Check. Stay protected.**
 
-## Day 1 implementation
+ScamShield is a multilingual scam-awareness application that helps people examine suspicious SMS messages, WhatsApp messages, call recordings, and message screenshots. It combines AI-generated analysis with rule-based warning-sign detection, then presents a risk indicator, supporting evidence, and practical next steps.
 
-- React + Vite frontend
-- FastAPI backend
-- Sarvam 105B Chat Completions integration
-- Structured response with a heuristic warning score, evidence quotes, detected tactics, and recommended actions
-- Explanation-language options: English, Telugu, and Hindi
-- Initial manual functional checks using fabricated suspicious and genuine-looking messages, including Telugu output
+ScamShield supports explanations and spoken safety warnings in **English, Telugu, and Hindi**.
+
+> **Important:** ScamShield is an awareness aid, not a fraud-detection authority. Its score is a heuristic warning indicator, not the probability that a message is fraudulent. A low score does not prove that a message, caller, or link is safe.
+
+---
+
+## Features
+
+### 1. Analyse suspicious text
+- Paste SMS, WhatsApp messages, or other suspicious text.
+- Analyse text with Sarvam 105B.
+- Combine model findings with deterministic, rule-based checks for common warning signs.
+- Identify tactics such as urgency and pressure, account-blocking threats, KYC prompts, impersonation claims, suspicious links, requests for OTPs or credentials, and remote-access requests.
+- Display quoted evidence, explanations, a summary, and recommended safety actions.
+
+### 2. Read message screenshots
+- Upload a JPG, PNG, or TIFF screenshot of a message.
+- Extract readable text with Sarvam Document AI Parse.
+- Review the extracted text in the message box before running the scam analysis.
+- Screenshot uploads are limited to 10 MB by the backend.
+
+### 3. Transcribe suspicious call recordings
+- Upload an audio recording in supported formats, including WAV, MP3, AAC, FLAC, OGG, OPUS, M4A, MP4, AIFF, AMR, WMA, and WEBM.
+- Convert speech to text with Sarvam Saaras v4.
+- Review the transcript and send it to the same analysis flow used for text.
+- Audio uploads are limited to 15 MB by the backend.
+
+### 4. Listen to safety warnings
+- Generate an audio warning from the analysis using Sarvam Bulbul v3.
+- Hear the warning in English, Telugu, or Hindi.
+- Play the generated WAV audio in the app.
+
+### 5. Risk report and safety guidance
+Each completed analysis can include:
+- A heuristic score from 0 to 100.
+- A risk label: Low, Medium, or High.
+- A plain-language summary.
+- Detected warning signs with evidence from the submitted content.
+- Recommended actions to help the user respond safely.
+- A disclaimer explaining the limitations of the assessment.
+
+The backend keeps the risk label aligned with the score: Low (0–29), Medium (30–69), and High (70–100). Rule-based findings can raise the score when warning signs are present; this does not make the score a calibrated probability.
+
+### 6. Accounts and profile settings
+- Sign up and sign in with email and password.
+- Continue with Google using Supabase Auth.
+- Request a password-reset email.
+- Update the profile name.
+- Upload a profile picture (JPG, PNG, or WebP; maximum 3 MB).
+- Change the account password for email/password accounts.
+- Sign out.
+
+### 7. Personal analysis history
+- Save completed analyses to Supabase.
+- Store the input type, selected explanation language, submitted text, risk score and level, summary, full analysis result, and timestamp.
+- View recent reports from the account menu.
+- Delete individual history entries.
+- The database must have Row Level Security (RLS) policies that restrict records to their owning user.
+
+---
+
+## How it works
+
+1. The user pastes text or uploads a screenshot/audio recording.
+2. For screenshots, Document AI extracts the message text. For audio, Saaras transcribes the recording.
+3. The user reviews the extracted text and chooses an explanation language.
+4. The FastAPI backend sends the text to Sarvam 105B and supplements the response with rule-based warning-sign checks.
+5. The backend validates the response and aligns the risk label with the heuristic score.
+6. The frontend displays the safety report and can request a spoken warning from Bulbul.
+7. When signed in, the completed report is saved to the user's Supabase analysis history.
+
+## Technology stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, Vite, JavaScript |
+| UI icons | Lucide React |
+| Backend API | Python, FastAPI, Pydantic |
+| AI scam analysis | Sarvam 105B Chat Completions |
+| Screenshot text extraction | Sarvam Document AI Parse |
+| Speech-to-text | Sarvam Saaras v4 |
+| Text-to-speech | Sarvam Bulbul v3 |
+| Authentication | Supabase Auth |
+| Database and report history | Supabase (PostgreSQL) |
+| Profile pictures | Supabase Storage |
+| Deployment | Vercel |
+
+---
 
 ## Project structure
 
@@ -28,15 +110,28 @@ scamshield-ai/
 │   ├── vite.config.js
 │   └── src/
 │       ├── App.jsx
+│       ├── AuthPage.jsx
+│       ├── ProfileSettings.jsx
 │       ├── main.jsx
-│       └── styles.css
-├── .gitignore
+│       ├── styles.css
+│       └── lib/
+│           ├── AuthContext.jsx
+│           └── supabase.js
 └── README.md
 ```
 
+---
+
 ## Run locally
 
-### Backend
+### Requirements
+
+- Python 3.10 or newer
+- Node.js and npm
+- A Sarvam API key with access to the models/features used by the app
+- A Supabase project for authentication, database history, and profile pictures
+
+### 1. Configure the backend
 
 From the repository root:
 
@@ -48,10 +143,10 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Add your private Sarvam key to `backend/.env`:
+Add your private Sarvam API key to `backend/.env`:
 
 ```env
-SARVAM_API_KEY=your_private_key
+SARVAM_API_KEY=your_private_sarvam_api_key
 SARVAM_MODEL=sarvam-105b
 ```
 
@@ -61,34 +156,112 @@ Start the API:
 uvicorn main:app --reload --reload-exclude ".venv/*" --port 8000
 ```
 
-Check http://127.0.0.1:8000/health.
+The API is available at `http://127.0.0.1:8000`. Check its health endpoint at `http://127.0.0.1:8000/health`.
 
-### Frontend
+### 2. Configure the frontend
 
-Open a second terminal from the repository root:
+Open another terminal from the repository root:
 
 ```bash
 cd frontend
 npm install
 cp .env.example .env
+```
+
+Set the frontend environment variables in `frontend/.env`:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_ANON_KEY=your_supabase_publishable_or_anon_key
+```
+
+Then start the frontend:
+
+```bash
 npm run dev
 ```
 
-Vite normally serves the app at http://127.0.0.1:5173.
+Vite normally serves the app at `http://127.0.0.1:5173`.
 
-### Backend tests
+### 3. Configure Supabase
 
-From the backend directory, with its virtual environment activated:
+In your Supabase project:
 
-```bash
-pytest -q
+1. Enable Email authentication.
+2. Enable Google as an authentication provider and configure its OAuth client credentials.
+3. Add your local and deployed frontend URLs to the Supabase Auth URL configuration (Site URL and allowed Redirect URLs).
+4. Create the `analysis_history` table and enable RLS. The app expects the columns below.
+5. Create a public Storage bucket named `avatars` for profile pictures and configure Storage policies so authenticated users can upload only to their own user-ID folder.
+
+Example SQL for the analysis history table and owner-only access:
+
+```sql
+create table if not exists public.analysis_history (
+  id bigint generated by default as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  input_type text not null check (input_type in ('text', 'audio', 'image')),
+  language text not null,
+  input_text text not null,
+  risk_score integer not null check (risk_score between 0 and 100),
+  risk_level text not null check (risk_level in ('low', 'medium', 'high')),
+  summary text,
+  analysis_result jsonb,
+  created_at timestamptz not null default now()
+);
+
+alter table public.analysis_history enable row level security;
+
+create policy "Users can read their own analysis history"
+on public.analysis_history for select
+to authenticated
+using (auth.uid() = user_id);
+
+create policy "Users can insert their own analysis history"
+on public.analysis_history for insert
+to authenticated
+with check (auth.uid() = user_id);
+
+create policy "Users can delete their own analysis history"
+on public.analysis_history for delete
+to authenticated
+using (auth.uid() = user_id);
+
+create index if not exists analysis_history_user_created_idx
+on public.analysis_history (user_id, created_at desc);
 ```
 
-## API
+If these policies already exist, do not create duplicate policies. Review the policies in the Supabase dashboard before applying the SQL again.
+
+For the `avatars` bucket, the app stores the public avatar URL in the user's Supabase Auth metadata. Configure the bucket as public for image display, and restrict uploads to authenticated users writing under a path whose first folder is their own user ID. Do not allow users to overwrite another user's files.
+
+### 4. Build for production
+
+From the frontend directory:
+
+```bash
+npm run build
+```
+
+The production build is generated in `frontend/dist`.
+
+---
+
+## API endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Backend health check |
+| POST | `/api/analyze` | Analyse submitted message text |
+| POST | `/api/parse-image` | Extract text from a screenshot |
+| POST | `/api/transcribe` | Transcribe an audio recording |
+| POST | `/api/speak-warning` | Generate a spoken safety warning |
+
+### Example: analyse text
 
 `POST /api/analyze`
 
-Example request:
+Request body:
 
 ```json
 {
@@ -97,76 +270,44 @@ Example request:
 }
 ```
 
-The backend calls Sarvam's `POST https://api.sarvam.ai/v2/chat/completions` endpoint using the `api-subscription-key` header. The API key is read from the backend environment and must never be placed in frontend code.
+The `language` value must be `English`, `Telugu`, or `Hindi`. Text length must be between 10 and 8,000 characters.
 
-## Safety and limitations
+The backend uses the Sarvam Chat Completions endpoint. The API key is read only from the backend environment; never put it in frontend code.
 
-- The score is a heuristic warning indicator, not a probability of fraud.
-- A low score or absence of detected tactics does not prove that a message is genuine or safe.
-- ScamShield is an awareness aid, not a substitute for checking with an organisation through its independently verified official app, website, or phone number.
-- Do not submit real people's private messages, OTPs, passwords, banking details, or other confidential information during development.
-- The current prototype analyses pasted text only. Audio transcription, screenshot extraction, and spoken warnings are planned next milestones.
-- Initial manual checks used fabricated samples; they are not a representative accuracy evaluation.
+---
 
-## Current status
+## Privacy and security
 
-**Day 1 complete:** Text-based scam analysis using Sarvam 105B, with initial English and Telugu functional checks. Audio, screenshot, and voice features remain planned.
+- Keep the Sarvam API key on the backend. Never commit API keys, OAuth client secrets, service-role keys, or private environment files.
+- The frontend uses the Supabase publishable/anon key. Do not use a Supabase service-role key in the browser.
+- Enable and verify Supabase RLS for analysis history. Client-side filtering is not a security boundary.
+- Restrict avatar uploads to each authenticated user's own storage folder.
+- Remove names, phone numbers, account details, OTPs, passwords, and other private information before submitting test content.
+- Avoid uploading confidential messages or recordings unless you have permission and understand the applicable data handling terms.
 
+## Limitations
 
-## Day 2 implementation — Audio scam detection
+- The risk score is heuristic and is not a statistically calibrated probability of fraud.
+- A low score, missing warning signs, or a clean-looking report does not establish that a message or sender is genuine.
+- ScamShield cannot guarantee detection of every scam, verify a sender's identity, certify URLs as safe, or replace official verification.
+- Screenshot extraction and speech transcription depend on image/audio quality and the upstream Sarvam services.
+- Analysis history and profile-picture functionality depend on correct Supabase Auth, database, RLS, and Storage configuration.
+- Availability of each AI feature depends on the configured Sarvam account, model access, and API credits.
 
-- Integrated Sarvam Saaras v4 speech-to-text through the FastAPI backend.
-- Added audio recording upload to the React frontend.
-- Added transcript display and automatic insertion into the message input.
-- Connected the transcript to Sarvam 105B for scam analysis.
-- Generated structured safety reports containing heuristic risk scores, detected tactics, evidence and recommended actions.
-- Successfully tested the end-to-end flow with a fabricated bank KYC scam-call recording in M4A format.
+## Testing
 
-### Audio API
+Backend tests are located in `backend/tests/`. With the backend virtual environment activated:
 
-`POST /api/transcribe`
+```bash
+cd backend
+pytest -q
+```
 
-Accepts an audio file as multipart form data and returns the transcript, detected language metadata and transcription model.
+Frontend production build check:
 
-The backend validates the file format and upload size before forwarding it to Sarvam Saaras v4.
+```bash
+cd frontend
+npm run build
+```
 
-The audio transcript can then be analysed using the existing `POST /api/analyze` endpoint.
-
-### Current capabilities
-
-- Pasted message analysis using Sarvam 105B.
-- Audio transcription using Sarvam Saaras v4.
-- Scam analysis of transcribed call recordings.
-- English, Telugu and Hindi explanation options in the text-analysis interface.
-
-Audio transcription and scam analysis were demonstrated end to end using a fabricated English KYC scam-call recording. Broader language and audio-format testing remains ongoing.
-
-
-## Day 4 – Multilingual Voice Warning Testing
-
-ScamShield uses Sarvam Bulbul to generate spoken safety warnings in English, Telugu and Hindi.
-
-### Test cases
-
-| Test | What to verify | Status |
-|---|---|---|
-| English voice | Warning plays clearly in English | Pending |
-| Telugu voice | Telugu pronunciation and clarity | Pending |
-| Hindi voice | Hindi pronunciation and clarity | Pending |
-| Audio playback | Play, pause and regenerated audio work | Pending |
-| Error handling | Missing API key and backend errors are handled | Pending |
-| Text analysis | Existing scam analysis still works | Pending |
-| Audio transcription | Existing transcription still works | Pending |
-| Screenshot analysis | Screenshot extraction still works | Pending |
-
-### Testing procedure
-
-1. Select a language.
-2. Submit a suspicious test message.
-3. Wait for the safety report.
-4. Click **Listen to safety warning**.
-5. Check audio clarity and whether the warning communicates useful safety actions.
-6. Repeat in all supported languages.
-7. Record actual test results and issues.
-
-**Note:** Tests must be marked as passed only after successful execution.
+Run these checks in your environment before describing a release as fully tested. Manual demonstrations or a successful deployment do not replace a representative accuracy evaluation.
