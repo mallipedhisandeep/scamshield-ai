@@ -598,7 +598,7 @@ async function downloadPDFReport() {
       <aside className="app-sidebar">
         <a className="brand sidebar-brand" href="#" onClick={event => { event.preventDefault(); navigateTo("home"); }}><span className="brand-icon"><ShieldCheck size={22}/></span><span>Scam<span className="brand-accent">Shield</span></span></a>
         <div className="sidebar-label">WORKSPACE</div>
-        {[["home","Overview",LayoutDashboard],["text","Text Detection",FileText],["audio","Audio Analysis",AudioWaveform],["screenshot","Screenshot Analysis",ImageIcon],["ask","Ask It Out",MessageCircle],["report","I Got Scammed",ShieldAlert],["practice","Spot the Scam",ClipboardList],["history","Analysis History",History],["profile","Profile Settings",Settings]].map(([key,label,Icon]) => <button key={key} className={"sidebar-link " + (activePage === key ? "active" : "")} onClick={() => { if(key==="history"){navigateTo("history");loadHistory();} else if(key==="profile"){navigateTo("profile");setProfileOpen(true);} else navigateTo(key); }}><Icon size={18}/><span>{label}</span>{activePage===key && <ChevronRight size={15}/>}</button>)}
+        {[["home","Overview",LayoutDashboard],["text","Text Detection",FileText],["audio","Audio Analysis",AudioWaveform],["screenshot","Screenshot Analysis",ImageIcon],["ask","Ask It Out",MessageCircle],["report","I Got Scammed",ShieldAlert],["practice","Spot the Scam",ClipboardList],["history","Analysis History",History],["profile","Profile Settings",Settings]].map(([key,label,Icon]) => <button key={key} className={"sidebar-link " + (activePage === key ? "active" : "")} onClick={() => { if(key==="history"){navigateTo("history");setHistoryOpen(true);loadHistory();} else if(key==="profile"){navigateTo("profile");setProfileOpen(true);} else navigateTo(key); }}><Icon size={18}/><span>{label}</span>{activePage===key && <ChevronRight size={15}/>}</button>)}
         <div className="sidebar-bottom"><span className="sidebar-status-dot"/>Protection workspace</div>
       </aside>
       <div className="dashboard-main">
@@ -641,7 +641,7 @@ async function downloadPDFReport() {
         </section>}
         <section className="hero">
           <div className="eyebrow"><Sparkles size={14} /> DIGITAL SAFETY, IN YOUR LANGUAGE</div>
-          <h1>Pause. Check.<br /><span>Stay protected.</span></h1>
+          <h1>{activePage === "text" ? <>Text<br/><span>Detection.</span></> : activePage === "audio" ? <>Audio<br/><span>Analysis.</span></> : activePage === "screenshot" ? <>Screenshot<br/><span>Analysis.</span></> : activePage === "ask" ? <>Ask It<br/><span>Out.</span></> : activePage === "report" ? <>I Got Scammed.<br/><span>Let's report it.</span></> : activePage === "practice" ? <>Spot the<br/><span>Scam.</span></> : <>Pause. Check.<br/><span>Stay protected.</span></>}</h1>
           <p className="hero-copy">Not sure about a message? Let ScamShield explain the warning signs before you take action.</p>
         </section>
         <ReportHelper />
