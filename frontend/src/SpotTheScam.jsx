@@ -154,7 +154,7 @@ function shuffledPracticeCalls(language, previousKey) {
   return { selected, key };
 }
 
-const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://scamshield-api-rgyx.onrender.com").replace(/\/+$/, "");
 
 export default function SpotTheScam({ reportLanguage = "English" }) {
   const [open, setOpen] = useState(false);
