@@ -114,11 +114,53 @@ const PRACTICE_CALLS = {
   ]
 };
 
+
+PRACTICE_CALLS.English.push(
+  { type:"scam", title:"Fake job offer fee", transcript:"Caller: Congratulations, you have been selected for a work-from-home job. Pay a refundable registration fee today and send your identity documents on this chat.\nYou: I will verify the company first.\nCaller: The offer expires in ten minutes.", signs:"An upfront fee, extreme urgency and pressure to send identity documents are warning signs of a fake job offer.", action:"Do not pay or share documents. Verify the vacancy on the company’s official careers website." },
+  { type:"safe", title:"Clinic appointment reminder", transcript:"Caller: Hello, this is a reminder that you have an appointment tomorrow. You can confirm or reschedule by calling the clinic using the number on its official website.\nYou: Thank you, I will check.", signs:"This reminder does not ask for payment, OTPs or sensitive details and suggests independently checking the clinic’s official contact information.", action:"Check your appointment in the clinic’s official app or call a number you already trust." },
+  { type:"scam", title:"Electricity disconnection threat", transcript:"Caller: Your electricity will be disconnected tonight because of an unpaid bill. Install this remote support app and follow my instructions to restore the connection immediately.\nYou: I will check with the electricity provider.\nCaller: Do not delay.", signs:"Threatening immediate disconnection and asking you to install remote-access software are strong warning signs.", action:"End the call. Do not install remote-access apps. Check the bill through the provider’s official website or app." },
+  { type:"safe", title:"Shop opening-hours enquiry", transcript:"Caller: Hello, our store closes at eight this evening. I am calling because you asked about today’s opening hours.\nYou: Thanks, that is all I needed.\nCaller: You are welcome.", signs:"The caller provides ordinary information and does not request money, credentials or personal data. Still, verify unexpected claims independently.", action:"If needed, check the store’s published hours through its official website." },
+  { type:"scam", title:"Prize you never entered", transcript:"Caller: You have won a large cash prize in our lucky draw. To release it, pay a small processing charge and tell me the code sent to your phone.\nYou: I did not enter a draw.\nCaller: The offer is valid only now.", signs:"An unexpected prize, advance fee and request for a one-time code are classic fraud signals.", action:"Do not pay or share the code. Ignore the claim and verify only through the organisation’s official channels." }
+);
+PRACTICE_CALLS.Hindi.push(
+  { type:"scam", title:"नकली नौकरी का ऑफर", transcript:"कॉलर: बधाई हो, आपको घर से काम करने वाली नौकरी के लिए चुना गया है। आज ही वापस मिलने वाली रजिस्ट्रेशन फीस दें और पहचान के दस्तावेज़ इस चैट पर भेजें।\nआप: पहले कंपनी की पुष्टि करूँगा।\nकॉलर: ऑफर दस मिनट में खत्म हो जाएगा।", signs:"पहले पैसे मांगना, बहुत जल्दी करने का दबाव और पहचान के दस्तावेज़ मांगना फर्जी नौकरी के संकेत हैं।", action:"पैसे या दस्तावेज़ न भेजें। कंपनी की आधिकारिक करियर वेबसाइट पर नौकरी की पुष्टि करें।" },
+  { type:"safe", title:"क्लिनिक की अपॉइंटमेंट याद दिलाना", transcript:"कॉलर: नमस्ते, यह आपकी कल की अपॉइंटमेंट की याद दिलाने के लिए कॉल है। पुष्टि या समय बदलने के लिए क्लिनिक की आधिकारिक वेबसाइट पर दिया नंबर इस्तेमाल करें।\nआप: धन्यवाद, मैं जाँच करूँगा।", signs:"इस कॉल में भुगतान, OTP या निजी जानकारी नहीं मांगी जाती और आधिकारिक संपर्क से पुष्टि करने को कहा जाता है।", action:"क्लिनिक के आधिकारिक ऐप में अपॉइंटमेंट देखें या भरोसेमंद नंबर पर कॉल करें।" },
+  { type:"scam", title:"बिजली काटने की धमकी", transcript:"कॉलर: बिल बकाया है, इसलिए आज रात बिजली काट दी जाएगी। बिजली वापस चालू करने के लिए यह रिमोट सपोर्ट ऐप इंस्टॉल करें और मेरे निर्देश मानें।\nआप: मैं बिजली कंपनी से पुष्टि करूँगा।\nकॉलर: देर मत कीजिए।", signs:"तुरंत बिजली काटने की धमकी और रिमोट एक्सेस ऐप इंस्टॉल करने को कहना खतरे के संकेत हैं।", action:"कॉल काट दें। रिमोट एक्सेस ऐप इंस्टॉल न करें। बिल आधिकारिक वेबसाइट या ऐप पर देखें।" },
+  { type:"safe", title:"दुकान के समय की जानकारी", transcript:"कॉलर: नमस्ते, हमारी दुकान आज शाम आठ बजे बंद होगी। आपने आज के समय के बारे में पूछा था, इसलिए बता रहा हूँ।\nआप: धन्यवाद।\nकॉलर: आपका स्वागत है।", signs:"कॉलर सामान्य जानकारी देता है और पैसे, OTP या निजी जानकारी नहीं मांगता। फिर भी अनजान दावों की पुष्टि करें।", action:"दुकान के समय उसकी आधिकारिक वेबसाइट पर जाँचें।" },
+  { type:"scam", title:"बिना भाग लिए इनाम", transcript:"कॉलर: आपने लकी ड्रॉ में बड़ा नकद इनाम जीता है। इनाम पाने के लिए प्रोसेसिंग फीस दें और फोन पर आया कोड बताएं।\nआप: मैंने किसी ड्रॉ में भाग नहीं लिया।\nकॉलर: ऑफर अभी खत्म हो जाएगा।", signs:"बिना भाग लिए इनाम, पहले फीस और OTP मांगना धोखाधड़ी के संकेत हैं।", action:"पैसे या कोड साझा न करें। संस्था के आधिकारिक माध्यम से ही पुष्टि करें।" }
+);
+PRACTICE_CALLS.Telugu.push(
+  { type:"scam", title:"నకిలీ ఉద్యోగ ఆఫర్", transcript:"కాల్ చేసిన వ్యక్తి: అభినందనలు, ఇంటి నుంచి చేసే ఉద్యోగానికి మీరు ఎంపికయ్యారు. ఈరోజే తిరిగి ఇచ్చే రిజిస్ట్రేషన్ ఫీజు చెల్లించి, గుర్తింపు పత్రాలను ఈ చాట్‌లో పంపండి.\nమీరు: ముందుగా కంపెనీని నిర్ధారించుకుంటాను.\nకాల్ చేసిన వ్యక్తి: పది నిమిషాల్లో ఆఫర్ ముగుస్తుంది.", signs:"ముందుగా ఫీజు అడగడం, తొందరపెట్టడం, గుర్తింపు పత్రాలు కోరడం నకిలీ ఉద్యోగ ఆఫర్ సంకేతాలు.", action:"డబ్బు చెల్లించవద్దు, పత్రాలు పంపవద్దు. కంపెనీ అధికారిక కెరీర్ వెబ్‌సైట్‌లో ఉద్యోగాన్ని నిర్ధారించండి." },
+  { type:"safe", title:"క్లినిక్ అపాయింట్‌మెంట్ గుర్తుచేయడం", transcript:"కాల్ చేసిన వ్యక్తి: నమస్కారం, రేపటి మీ అపాయింట్‌మెంట్‌ను గుర్తు చేస్తున్నాను. నిర్ధారించడానికి లేదా సమయం మార్చడానికి క్లినిక్ అధికారిక వెబ్‌సైట్‌లోని నంబర్‌కు కాల్ చేయండి.\nమీరు: ధన్యవాదాలు, తనిఖీ చేస్తాను.", signs:"ఈ కాల్‌లో డబ్బు, OTP లేదా రహస్య వివరాలు అడగడం లేదు; అధికారిక సంప్రదింపు ద్వారా నిర్ధారించమంటోంది.", action:"క్లినిక్ అధికారిక యాప్‌లో అపాయింట్‌మెంట్ చూడండి లేదా మీకు తెలిసిన నంబర్‌కు కాల్ చేయండి." },
+  { type:"scam", title:"విద్యుత్ కనెక్షన్ కట్ చేస్తామనే బెదిరింపు", transcript:"కాల్ చేసిన వ్యక్తి: బిల్లు బాకీ ఉంది. ఈ రాత్రి మీ విద్యుత్ కనెక్షన్ కట్ అవుతుంది. తిరిగి కనెక్షన్ కోసం ఈ రిమోట్ సపోర్ట్ యాప్ ఇన్‌స్టాల్ చేసి నా సూచనలు పాటించండి.\nమీరు: విద్యుత్ సంస్థను సంప్రదించి నిర్ధారిస్తాను.\nకాల్ చేసిన వ్యక్తి: ఆలస్యం చేయకండి.", signs:"వెంటనే కనెక్షన్ కట్ చేస్తామని బెదిరించడం, రిమోట్ యాక్సెస్ యాప్ ఇన్‌స్టాల్ చేయమని అడగడం ప్రమాద సూచనలు.", action:"కాల్ కట్ చేయండి. రిమోట్ యాక్సెస్ యాప్ ఇన్‌స్టాల్ చేయవద్దు. అధికారిక వెబ్‌సైట్ లేదా యాప్‌లో బిల్లు తనిఖీ చేయండి." },
+  { type:"safe", title:"దుకాణం పని వేళల సమాచారం", transcript:"కాల్ చేసిన వ్యక్తి: నమస్కారం, మా దుకాణం ఈరోజు రాత్రి ఎనిమిది గంటలకు మూసివేస్తుంది. మీరు పని వేళలు అడిగారు కాబట్టి తెలియజేస్తున్నాను.\nమీరు: ధన్యవాదాలు.\nకాల్ చేసిన వ్యక్తి: స్వాగతం.", signs:"సాధారణ సమాచారం మాత్రమే ఇస్తున్నారు; డబ్బు, OTP లేదా వ్యక్తిగత వివరాలు అడగడం లేదు. అయినా అవసరమైతే స్వతంత్రంగా నిర్ధారించండి.", action:"దుకాణం అధికారిక వెబ్‌సైట్‌లో పని వేళలను తనిఖీ చేయండి." },
+  { type:"scam", title:"పాల్గొనని లక్కీ డ్రా బహుమతి", transcript:"కాల్ చేసిన వ్యక్తి: మీరు పెద్ద నగదు బహుమతి గెలుచుకున్నారు. బహుమతి పొందడానికి ప్రాసెసింగ్ ఫీజు చెల్లించి, మీ ఫోన్‌కు వచ్చిన కోడ్ చెప్పండి.\nమీరు: నేను ఏ డ్రాలో పాల్గొనలేదు.\nకాల్ చేసిన వ్యక్తి: ఈ ఆఫర్ ఇప్పుడే ముగుస్తుంది.", signs:"పాల్గొనని పోటీలో బహుమతి, ముందస్తు ఫీజు, OTP లేదా కోడ్ అడగడం మోసం సంకేతాలు.", action:"డబ్బు లేదా కోడ్ ఇవ్వవద్దు. సంస్థ అధికారిక మార్గాల ద్వారానే నిర్ధారించండి." }
+);
+
+function shuffledPracticeCalls(language, previousKey) {
+  const source = PRACTICE_CALLS[language] || PRACTICE_CALLS.English;
+  let selected = [];
+  let key = "";
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const pool = [...source];
+    for (let i = pool.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    selected = pool.slice(0, 5);
+    key = selected.map(call => call.title).join("|");
+    if (key !== previousKey) break;
+  }
+  return { selected, key };
+}
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
 
 export default function SpotTheScam({ reportLanguage = "English" }) {
   const [open, setOpen] = useState(false);
   const [language, setLanguage] = useState(["English", "Hindi", "Telugu"].includes(reportLanguage) ? reportLanguage : "English");
+  const previousSetRef = useRef("");
+  const [calls, setCalls] = useState(() => { const result = shuffledPracticeCalls(language, ""); previousSetRef.current = result.key; return result.selected; });
   const [round, setRound] = useState(0);
   const [choice, setChoice] = useState(null);
   const [score, setScore] = useState(0);
@@ -128,7 +170,7 @@ export default function SpotTheScam({ reportLanguage = "English" }) {
   const [audioError, setAudioError] = useState("");
   const audioRef = useRef(null);
   const requestRef = useRef(null);
-  const currentCall = PRACTICE_CALLS[language][round];
+  const currentCall = calls[round];
 
   function stopAudio() {
     requestRef.current?.abort();
@@ -204,6 +246,9 @@ export default function SpotTheScam({ reportLanguage = "English" }) {
 
   function startGame() {
     stopAudio();
+    const nextSet = shuffledPracticeCalls(language, previousSetRef.current);
+    previousSetRef.current = nextSet.key;
+    setCalls(nextSet.selected);
     setRound(0);
     setChoice(null);
     setScore(0);
@@ -248,7 +293,7 @@ export default function SpotTheScam({ reportLanguage = "English" }) {
               <button type="button" className="spot-scam-close" onClick={closeGame} aria-label="Close practice">×</button>
             </div>
             <label className="spot-scam-language">Language
-              <select value={language} onChange={event => { stopAudio(); setLanguage(event.target.value); setChoice(null); setFinished(false); setRound(0); setScore(0); }}>
+              <select value={language} onChange={event => { stopAudio(); const nextLanguage = event.target.value; setLanguage(nextLanguage); const nextSet = shuffledPracticeCalls(nextLanguage, previousSetRef.current); previousSetRef.current = nextSet.key; setCalls(nextSet.selected); setChoice(null); setFinished(false); setRound(0); setScore(0); }}>
                 <option>English</option><option>Hindi</option><option>Telugu</option>
               </select>
             </label>
