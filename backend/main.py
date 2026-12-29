@@ -563,8 +563,8 @@ def build_bulbul_request(payload: SpeakWarningRequest) -> dict:
         "English": {
             "language_code": "en-IN",
             "speakers": {
-                "low": "sanchita_en_companion",
-                "medium": "sanchita_en_companion",
+                "low": "aparna_en_companion",
+                "medium": "aparna_en_companion",
                 "high": "shubh_en_recovery",
             },
             "elder_instruction": "Do not pay or share any codes. Call a family member you trust.",
