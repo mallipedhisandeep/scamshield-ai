@@ -56,6 +56,10 @@ class AnalyzeRequest(BaseModel):
 class SpeakWarningRequest(BaseModel):
     text: str = Field(min_length=1, max_length=2500)
     language: Literal["English", "Telugu", "Hindi"] = "English"
+    risk_level: Literal["low", "medium", "high"] = "medium"
+    elder_mode: bool = False
+    # Practice-call playback should stay a faithful simulation, without an extra advice line.
+    include_elder_instruction: bool = True
 
 
 class VoiceChatMessage(BaseModel):
@@ -553,27 +557,71 @@ Be empathetic and non-judgmental. Do not shame the user.
         raise HTTPException(status_code=502, detail="The voice assistant returned an empty or invalid reply.")
 
 
-@app.post("/api/speak-warning")
-async def speak_warning(payload: SpeakWarningRequest):
-    """Generate a spoken safety warning using Sarvam Bulbul text-to-speech."""
-    if not SARVAM_API_KEY:
-        raise HTTPException(status_code=503, detail="Sarvam API key is not configured on the backend.")
-
+def build_bulbul_request(payload: SpeakWarningRequest) -> dict:
+    """Build a validated Bulbul v4 Flash request using documented persona IDs."""
     language_settings = {
-        "English": {"language_code": "en-IN", "speaker": "ishita"},
-        "Telugu": {"language_code": "te-IN", "speaker": "neha"},
-        "Hindi": {"language_code": "hi-IN", "speaker": "priya"},
+        "English": {
+            "language_code": "en-IN",
+            "speakers": {
+                "low": "sanchita_en_companion",
+                "medium": "sanchita_en_companion",
+                "high": "shubh_en_recovery",
+            },
+            "elder_instruction": "Do not pay or share any codes. Call a family member you trust.",
+        },
+        "Hindi": {
+            "language_code": "hi-IN",
+            "speakers": {
+                "low": "roopa_hi_companion",
+                "medium": "aparna_hi_customer",
+                "high": "priya_hi_recovery",
+            },
+            "elder_instruction": "पैसे न भेजें और कोई कोड साझा न करें। परिवार के किसी सदस्य को फोन करें।",
+        },
+        "Telugu": {
+            "language_code": "te-IN",
+            "speakers": {
+                "low": "kavitha_te_conversation",
+                "medium": "kavitha_te_conversation",
+                "high": "tarun_te_narration",
+            },
+            "elder_instruction": "డబ్బు పంపవద్దు. ఎలాంటి కోడ్‌లు చెప్పవద్దు. కుటుంబ సభ్యుడికి ఫోన్ చేయండి.",
+        },
     }
     selected = language_settings[payload.language]
-    request_body = {
-        "text": payload.text.strip(),
-        "model": "bulbul:v3",
+    speech_text = payload.text.strip()
+    if payload.elder_mode and payload.include_elder_instruction:
+        instruction = selected["elder_instruction"]
+        # Keep the appended instruction inside REST's 2,500-character limit.
+        speech_text = f"{speech_text[:2350].rstrip()} {instruction}"[:2500]
+
+    if payload.elder_mode:
+        pace = 0.8
+    elif payload.risk_level == "high":
+        pace = 1.1
+    elif payload.risk_level == "low":
+        pace = 0.9
+    else:
+        pace = 1.0
+
+    return {
+        "text": speech_text,
+        "model": "bulbul:v4-flash",
         "language_code": selected["language_code"],
-        "speaker": selected["speaker"],
-        "pace": 0.95,
+        "speaker": selected["speakers"][payload.risk_level],
+        "pace": pace,
         "loudness": 1.0,
         "output_audio_codec": "wav",
     }
+
+
+@app.post("/api/speak-warning")
+async def speak_warning(payload: SpeakWarningRequest):
+    """Generate a spoken safety warning using Sarvam Bulbul v4 Flash."""
+    if not SARVAM_API_KEY:
+        raise HTTPException(status_code=503, detail="Sarvam API key is not configured on the backend.")
+
+    request_body = build_bulbul_request(payload)
 
     try:
         async with httpx.AsyncClient(timeout=60.0) as client:
@@ -609,7 +657,7 @@ async def speak_warning(payload: SpeakWarningRequest):
         media_type="audio/wav",
         headers={
             "Cache-Control": "no-store",
-            "X-TTS-Model": "bulbul:v3",
+            "X-TTS-Model": "bulbul:v4-flash",
         },
     )
 
