@@ -181,7 +181,7 @@ async function transcribeAudio() {
 }
 
 
-async function answerVoiceQuestion(blob) {
+async function answerVoiceQuestion(blob, extension = "webm") {
   setProcessingVoiceQuestion(true);
   setError("");
   setResult(null);
@@ -189,10 +189,11 @@ async function answerVoiceQuestion(blob) {
   setVoiceTranscript("");
   try {
     const formData = new FormData();
-    formData.append("file", blob, "voice-question.webm");
+    formData.append("file", blob, `voice-question.${extension}`);
     const transcriptionResponse = await fetch(`${API_BASE}/api/transcribe`, { method: "POST", body: formData });
-    const transcriptionData = await transcriptionResponse.json();
-    if (!transcriptionResponse.ok) throw new Error(transcriptionData.detail || "Could not understand the voice question.");
+    const transcriptionData = await transcriptionResponse.json().catch(() => ({}));
+    if (!transcriptionResponse.ok) throw new Error(transcriptionData.detail || transcriptionData.error?.message || `Transcription service returned HTTP ${transcriptionResponse.status}.`);
+
     const spokenQuestion = (transcriptionData.transcript || "").trim();
     if (spokenQuestion.length < 10) throw new Error("Please speak a little more clearly and ask a complete question.");
     setVoiceTranscript(spokenQuestion);
@@ -255,20 +256,32 @@ async function toggleVoiceQuestion() {
   setAudioUrl("");
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const preferredMime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/webm";
-    const recorder = new MediaRecorder(stream, MediaRecorder.isTypeSupported(preferredMime) ? { mimeType: preferredMime } : undefined);
+    const mimeCandidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+    const mimeType = mimeCandidates.find(type => MediaRecorder.isTypeSupported(type));
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
     recordingChunksRef.current = [];
     recorder.ondataavailable = event => {
-      if (event.data?.size) recordingChunksRef.current.push(event.data);
+      if (event.data && event.data.size > 0) recordingChunksRef.current.push(event.data);
+    };
+    recorder.onerror = () => {
+      stream.getTracks().forEach(track => track.stop());
+      setRecordingQuestion(false);
+      setProcessingVoiceQuestion(false);
+      setError("The browser could not record audio. Check microphone permissions and try Chrome or Edge.");
     };
     recorder.onstop = async () => {
       stream.getTracks().forEach(track => track.stop());
-      const voiceBlob = new Blob(recordingChunksRef.current, { type: recorder.mimeType || "audio/webm" });
-      if (voiceBlob.size) await answerVoiceQuestion(voiceBlob);
-      else setError("No audio was recorded. Please try again.");
+      const actualType = recorder.mimeType || mimeType || "audio/webm";
+      const extension = actualType.includes("mp4") ? "mp4" : "webm";
+      const voiceBlob = new Blob(recordingChunksRef.current, { type: actualType });
+      if (voiceBlob.size < 1000) {
+        setError("The microphone recording was empty or too short. Speak for 2–20 seconds and try again.");
+        return;
+      }
+      await answerVoiceQuestion(voiceBlob, extension);
     };
     recorderRef.current = recorder;
-    recorder.start();
+    recorder.start(250);
     setRecordingQuestion(true);
   } catch (err) {
     setError(err.name === "NotAllowedError" ? "Microphone access was denied. Allow microphone access in your browser settings." : "Could not start the microphone. Please try again.");
