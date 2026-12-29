@@ -105,8 +105,8 @@ class Analysis(BaseModel):
             (("otp", "credential", "password", "pin", "cvv", "sensitive information", "request for sensitive information", "payment or money transfer", "advance fee", "remote access", "screen-sharing"), 40),
             (("suspicious link", "phishing link", "malicious link", "unsafe url", "link-based action"), 30),
             (("impersonation", "fake bank", "government impersonation", "delivery impersonation"), 20),
-            (("account blocking", "account suspension", "threat", "urgency", "pressure", "immediate action", "intimidation"), 25),
-            (("kyc", "install app", "prize", "job fee", "loan fee", "refund", "delivery", "investment", "romance", "login alert", "parcel", "lottery", "task scam"), 15),
+            (("account blocking", "account suspension", "threat", "urgency", "pressure", "immediate action", "intimidation"), 20),
+            (("kyc", "install app", "prize", "job fee", "loan fee", "refund", "delivery", "investment", "romance", "login alert", "parcel", "lottery", "task scam"), 20),
         ]
         for terms, weight in groups:
             if any(term in names for term in terms):
