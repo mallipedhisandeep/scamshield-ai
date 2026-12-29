@@ -429,7 +429,10 @@ async def transcribe_audio(file: UploadFile = File(...)):
             response = await client.post(
                 "https://api.sarvam.ai/speech-to-text",
                 headers={"api-subscription-key": SARVAM_API_KEY},
-                files={"file": (file.filename, audio_bytes, file.content_type or "application/octet-stream")},
+                # Browsers may send codec parameters such as
+                # "audio/webm;codecs=opus". Sarvam expects the base MIME type.
+                audio_content_type = (file.content_type or "application/octet-stream").split(";", 1)[0].strip().lower()
+                files={"file": (file.filename, audio_bytes, audio_content_type)},
                 data={"model": "saaras:v4", "mode": "transcribe"},
             )
         if response.status_code >= 400:
