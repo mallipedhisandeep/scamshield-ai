@@ -166,7 +166,7 @@ export default function ReportHelper() {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      setError("Clipboard access was blocked. Select the complaint text and copy it manually.");
+      setError(t("Clipboard access was blocked. Select the complaint text and copy it manually."));
     }
   }
 
@@ -249,7 +249,7 @@ export default function ReportHelper() {
               checked={evidenceChecked.includes(item)}
               onChange={event => setEvidenceChecked(previous => event.target.checked ? [...previous, item] : previous.filter(value => value !== item))}
             />
-            <span>{item}</span>
+            <span>{t(item)}</span>
           </label>
         ))}
       </div>
@@ -257,12 +257,12 @@ export default function ReportHelper() {
       {hasDraft && (
         <div className="report-helper-output">
           <div className="report-helper-output-heading">
-            <div><h3>{t("Review and edit the extracted details")}</h3><p>Anything not stated in your story is marked “Not provided”. Correct anything that needs changing.</p></div>
+            <div><h3>{t("Review and edit the extracted details")}</h3><p>{t("Anything not stated in your story is marked “Not provided”. Correct anything that needs changing.")}</p></div>
           </div>
           <div className="report-helper-fields">
             {FIELD_LABELS.map(([key, label]) => (
               <label key={key}>
-                <span>{label}</span>
+                <span>{t(label)}</span>
                 <textarea rows={key === "incident_timeline" ? 3 : 2} value={fields[key]} onChange={event => updateField(key, event.target.value)} />
               </label>
             ))}

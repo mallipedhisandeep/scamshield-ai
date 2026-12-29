@@ -157,11 +157,10 @@ function shuffledPracticeCalls(language, previousKey) {
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://scamshield-api-rgyx.onrender.com").replace(/\/+$/, "");
 
-export default function SpotTheScam({ reportLanguage = "English", elderMode = false }) {
-  const { t } = useLanguage();
+export default function SpotTheScam({ elderMode = false }) {
+  const { language, t } = useLanguage();
   const [open, setOpen] = useState(false);
-  const [language, setLanguage] = useState(["English", "Hindi", "Telugu"].includes(reportLanguage) ? reportLanguage : "English");
-  useEffect(() => { if (["English", "Hindi", "Telugu"].includes(reportLanguage)) setLanguage(reportLanguage); }, [reportLanguage]);\n  const previousSetRef = useRef("");
+  const previousSetRef = useRef("");
   const [calls, setCalls] = useState(() => { const result = shuffledPracticeCalls(language, ""); previousSetRef.current = result.key; return result.selected; });
   useEffect(() => {
     const nextSet = shuffledPracticeCalls(language, previousSetRef.current);

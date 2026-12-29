@@ -4,7 +4,7 @@
 
 ScamShield is a multilingual scam-awareness application that helps people examine suspicious SMS messages, WhatsApp messages, call recordings, and message screenshots. It combines AI-generated analysis with rule-based warning-sign detection, then presents a risk indicator, supporting evidence, and practical next steps.
 
-ScamShield supports explanations and spoken safety warnings in **English, Telugu, and Hindi**.
+ScamShield has a **global website language setting** for English, Telugu and Hindi. The selected language persists across sign-in, dashboard and feature workspaces.
 
 > **Important:** ScamShield is an awareness aid, not a fraud-detection authority. Its score is a heuristic warning indicator, not the probability that a message is fraudulent. A low score does not prove that a message, caller, or link is safe.
 
@@ -33,6 +33,28 @@ ScamShield supports explanations and spoken safety warnings in **English, Telugu
 
 ### 4. Listen to safety warnings
 - Generate an audio warning from the analysis using Sarvam Bulbul v4 Flash, with delivery pace matched to the risk level.
+
+### 5. Conversational voice assistant
+- Talk naturally with ScamShield in English, Hindi or Telugu.
+- Browser microphone capture, Saaras transcription, Sarvam 105B responses and Bulbul speech support conversational turns.
+- Elder mode offers slower speech and simpler spoken instructions.
+
+### 6. Complaint report helper
+- Type or record an incident story, transcribe voice input, redact sensitive details and translate where required.
+- Extract structured complaint fields and prepare an editable English complaint draft.
+- Copy or download the draft; the app does not submit it to authorities or contact a bank.
+
+### 7. Warn my family
+- Generate a contextual warning in English, Hindi or Telugu.
+- Review and edit the message before manually sharing it through WhatsApp.
+
+### 8. Spot the Scam practice game
+- Play five randomized fictional scam-awareness calls in English, Hindi or Telugu.
+- Score each round and review warning signs and safer actions. Practice examples do not verify real callers.
+
+### 9. Profile and analysis history
+- Review and delete saved analysis reports and voice conversations.
+- Update profile details, avatar and password.
 - Hear the warning in English, Telugu, or Hindi. Optional Elder mode slows speech and adds one short, localized safety instruction.
 - Play the generated WAV audio in the app.
 
@@ -51,7 +73,8 @@ The backend keeps the risk label aligned with the score: Low (0–29), Medium (3
 - Sign up and sign in with email and password.
 - Continue with Google using Supabase Auth.
 - Request a password-reset email.
-- Update the profile name.
+- Update the profile name, upload an avatar and change an email/password login password.
+- Choose a global website language (English, Telugu or Hindi); the selection is saved in the browser.
 - Upload a profile picture (JPG, PNG, or WebP; maximum 3 MB).
 - Change the account password for email/password accounts.
 - Sign out.
@@ -97,7 +120,8 @@ The backend keeps the risk label aligned with the score: Low (0–29), Medium (3
 | Authentication | Supabase Auth |
 | Database and report history | Supabase (PostgreSQL) |
 | Profile pictures | Supabase Storage |
-| Deployment | Vercel |
+| Frontend deployment | Netlify (current); Cloudflare Pages (planned) |
+| Backend deployment | Render |
 
 ---
 
@@ -182,6 +206,8 @@ Set the frontend environment variables in `frontend/.env`:
 VITE_API_BASE_URL=http://127.0.0.1:8000
 VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 VITE_SUPABASE_ANON_KEY=your_supabase_publishable_or_anon_key
+VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_ANON_KEY=your_supabase_publishable_or_anon_key
 ```
 
 Then start the frontend:
@@ -228,6 +254,11 @@ using (auth.uid() = user_id);
 create policy "Users can insert their own analysis history"
 on public.analysis_history for insert
 to authenticated
+with check (auth.uid() = user_id);
+
+create policy "Users can update their own analysis history"
+on public.analysis_history for update
+using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
 
 create policy "Users can delete their own analysis history"
@@ -319,3 +350,14 @@ npm run build
 ```
 
 Run these checks in your environment before describing a release as fully tested. Manual demonstrations or a successful deployment do not replace a representative accuracy evaluation.
+
+
+## Current hosting and Cloudflare Pages migration
+
+Current architecture: React/Vite frontend on Netlify, FastAPI backend on Render, Supabase Auth/PostgreSQL/Storage, and Sarvam APIs called only from the backend.
+
+Cloudflare Pages settings when ready: framework Vite; root directory `frontend`; build command `npm run build`; output directory `dist`; Node.js 22.12 or newer. Configure `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` as build variables. Keep `SARVAM_API_KEY` only in Render.
+
+Before deploying Cloudflare, add the exact Pages origin to Render's `FRONTEND_ORIGINS` comma-separated allow-list and to Supabase Auth Site URL/allowed redirect URLs. Test email and Google sign-in, all analysis modes, voice chat, spoken warnings, complaint drafting, family sharing, practice audio, history, profile/avatar and password changes. Keep Netlify until Cloudflare is verified. The current app uses state-based navigation; no custom path rewrite is required unless URL-based routes are added later.
+
+CORS is not authentication. Add rate limits, quotas and request-size controls to public Sarvam-backed endpoints before unrestricted public launch.

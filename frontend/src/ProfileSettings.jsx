@@ -64,7 +64,7 @@ export default function ProfileSettings({ user, onClose, inline = false }) {
       <form className="profile-form" onSubmit={saveName}>
         <label>{t("Full name")}<input value={name} onChange={e => setName(e.target.value)} placeholder={t("Your name")} maxLength={80}/></label>
         <label>{t("Email address")}<input value={user.email || ""} readOnly/></label>
-        <button className="profile-primary" type="submit" disabled={busy !== "" || !name.trim()}>{busy === "name" ? <LoaderCircle className="spin" size={16}/> : <Save size={16}/>} Save profile</button>
+        <button className="profile-primary" type="submit" disabled={busy !== "" || !name.trim()}>{busy === "name" ? <LoaderCircle className="spin" size={16}/> : <Save size={16}/>} {t("Save profile")}</button>
       </form>
       <div className="profile-section-title"><Lock size={16}/> {t("Change password")}</div>
       <form className="profile-form" onSubmit={changePassword}>

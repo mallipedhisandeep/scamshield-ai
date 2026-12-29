@@ -706,7 +706,7 @@ async function downloadPDFReport() {
               }}
             >{t("Your browser does not support audio playback.")}</audio>
           </div>}
-          <SpotTheScam reportLanguage={language} elderMode={elderMode} />
+          <SpotTheScam elderMode={elderMode} />
         </section>
 
         <section className="workspace">
@@ -800,9 +800,7 @@ async function downloadPDFReport() {
 
             <div className="textarea-footer"><button className="text-button" onClick={() => { setMessage(example); setResult(null); setError(""); }}>{t("Try a sample message")}</button><span>{message.length}/8000</span></div>
             <div className="controls">
-              <label className="language-control"><Languages size={17} /><span>{t("Explain in")}</span>
-                <strong>{t(language)}</strong>
-              </label>
+              <div className="language-control"><Languages size={17} /><span>{t("Analysis language")}</span><strong>{t(language)}</strong></div>
               <button className="analyze-button" onClick={analyze} disabled={loading || message.trim().length < 10}>
                 {loading ? <><LoaderCircle className="spin" size={18} /> Checking...</> : <>Analyse message <ScanSearch size={18} /></>}
               </button>
@@ -815,7 +813,7 @@ async function downloadPDFReport() {
             {!result && !loading && <div className="empty-state"><div className="empty-icon"><ShieldCheck size={34} /></div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>{t("Your analysis appears here")}</h2><p>{t("Paste a message and select Analyse. ScamShield will look for pressure tactics, requests for sensitive information and other warning signs.")}</p><div className="empty-tags"><span>Risk assessment</span><span>Evidence</span><span>Next steps</span></div></div>}
             {loading && <div className="empty-state"><LoaderCircle className="spin loading-icon" size={38} /><h2>{t("Reviewing the message...")}</h2><p>{t("ScamShield is checking the wording for common fraud indicators.")}</p></div>}
             {result && <div className="report">
-              <div className="report-top"><div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>{t("Analysis complete")}</h2></div><span className={`risk-badge ${level}`}>{level} risk</span></div>
+              <div className="report-top"><div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>{t("Analysis complete")}</h2></div><span className={`risk-badge ${level}`}>{t(level)} {t("risk")}</span></div>
               <button className="pdf-download-button" onClick={downloadPDFReport} disabled={downloadingPdf}>{downloadingPdf ? <><LoaderCircle className="spin" size={17} /> Preparing PDF...</> : <>{t("Download report as PDF")} <span aria-hidden="true">↓</span></>}</button>
               <div className={`score-panel ${level}`}><div><span className="score-label">{t("HEURISTIC RISK SCORE")}</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
               <p className="summary">{result.summary}</p>
