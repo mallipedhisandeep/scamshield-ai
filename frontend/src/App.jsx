@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "./lib/AuthContext.jsx";
+import { useLanguage } from "./LanguageContext.jsx";
 import ProfileSettings from "./ProfileSettings.jsx";
 import FamilyWarning from "./FamilyWarning.jsx";
 import SpotTheScam from "./SpotTheScam.jsx";
@@ -28,6 +29,7 @@ const example = "Dear customer, your bank KYC has expired. Your account will be 
 
 export default function App() {
   const { user } = useAuth();
+  const { language, setLanguage, t } = useLanguage();
   const [accountOpen, setAccountOpen] = useState(false);
   const [activePage, setActivePage] = useState("home");
   function navigateTo(page) {
@@ -41,7 +43,7 @@ export default function App() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [historyError, setHistoryError] = useState("");
   const [message, setMessage] = useState("");
-  const [language, setLanguage] = useState("English");
+
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -597,9 +599,15 @@ async function downloadPDFReport() {
     <div className="app-shell dashboard-shell">
       <aside className="app-sidebar">
         <a className="brand sidebar-brand" href="#" onClick={event => { event.preventDefault(); navigateTo("home"); }}><span className="brand-icon"><ShieldCheck size={22}/></span><span>Scam<span className="brand-accent">Shield</span></span></a>
-        <div className="sidebar-label">WORKSPACE</div>
-        {[["home","Overview",LayoutDashboard],["text","Text Detection",FileText],["audio","Audio Analysis",AudioWaveform],["screenshot","Screenshot Analysis",ImageIcon],["ask","Ask It Out",MessageCircle],["report","I Got Scammed",ShieldAlert],["practice","Spot the Scam",ClipboardList],["history","Analysis History",History],["profile","Profile Settings",Settings]].map(([key,label,Icon]) => <button key={key} className={"sidebar-link " + (activePage === key ? "active" : "")} onClick={() => { if(key==="history"){navigateTo("history");loadHistory();} else if(key==="profile"){navigateTo("profile");} else navigateTo(key); }}><Icon size={18}/><span>{label}</span>{activePage===key && <ChevronRight size={15}/>}</button>)}
-        <div className="sidebar-bottom"><span className="sidebar-status-dot"/>Protection workspace</div>
+        <div className="sidebar-label">{t("WORKSPACE")}</div>
+        {[["home","Overview",LayoutDashboard],["text","Text Detection",FileText],["audio","Audio Analysis",AudioWaveform],["screenshot","Screenshot Analysis",ImageIcon],["ask","Ask It Out",MessageCircle],["report","I Got Scammed",ShieldAlert],["practice","Spot the Scam",ClipboardList],["history","Analysis History",History],["profile","Profile Settings",Settings]].map(([key,label,Icon]) => <button key={key} className={"sidebar-link " + (activePage === key ? "active" : "")} onClick={() => { if(key==="history"){navigateTo("history");loadHistory();} else if(key==="profile"){navigateTo("profile");} else navigateTo(key); }}><Icon size={18}/><span>{t(label)}</span>{activePage===key && <ChevronRight size={15}/>}</button>)}
+        <div className="sidebar-language">
+          <label htmlFor="global-language"><Languages size={16}/><span>{t("Website language")}</span></label>
+          <select id="global-language" value={language} onChange={event => setLanguage(event.target.value)}>
+            <option value="English">English</option><option value="Telugu">తెలుగు</option><option value="Hindi">हिन्दी</option>
+          </select>
+        </div>
+        <div className="sidebar-bottom"><span className="sidebar-status-dot"/>{t("Protection workspace")}</div>
       </aside>
       <div className="dashboard-main">
       <header className="topbar">
@@ -619,24 +627,24 @@ async function downloadPDFReport() {
 
       <main className="main" data-page={activePage}>
         {activePage === "history" && <section className="standalone-page history-page">
-          <div className="standalone-page-heading"><div><div className="step-label">YOUR ACCOUNT</div><h1>Analysis History</h1><p>Review and manage your previous scam checks and voice conversations.</p></div><button className="history-refresh" onClick={loadHistory}><History size={16}/> Refresh</button></div>
+          <div className="standalone-page-heading"><div><div className="step-label">YOUR ACCOUNT</div><h1>{t("Analysis History")}</h1><p>{t("Review and manage your previous scam checks and voice conversations.")}</p></div><button className="history-refresh" onClick={loadHistory}><History size={16}/> Refresh</button></div>
           {historyError && <p className="auth-message error">{historyError}</p>}
-          {historyItems.length === 0 ? <div className="history-empty standalone-empty"><History size={32}/><h3>No saved reports yet</h3><p>Your completed scam checks will appear here.</p></div> : <div className="history-page-list">
+          {historyItems.length === 0 ? <div className="history-empty standalone-empty"><History size={32}/><h3>{t("No saved reports yet")}</h3><p>{t("Your completed scam checks will appear here.")}</p></div> : <div className="history-page-list">
             {historyItems.map(item => <article className="history-item" key={item.id}>
               <div className="history-item-top">{item.analysis_result?.type === "voice_conversation" ? <span className="risk-badge">Voice conversation</span> : <span className={"risk-badge " + item.risk_level}>{item.risk_level} risk · {item.risk_score}/100</span>}<span>{new Date(item.created_at).toLocaleString()}</span></div>
               {item.analysis_result?.type === "voice_conversation" ? <div className="history-conversation">{Array.isArray(item.analysis_result.messages) && item.analysis_result.messages.length > 0 ? item.analysis_result.messages.map((entry, index) => <p key={index}><strong>{entry.role === "user" ? "You" : "ScamShield"}:</strong> {entry.content}</p>) : item.input_text ? item.input_text.split(/\\n\\n/).filter(Boolean).map((line, index) => <p key={index}>{line}</p>) : <p className="history-transcript-empty">No transcript was saved for this older voice session.</p>}</div> : <p>{item.summary || item.input_text || "Scam analysis"}</p>}
-              <div className="history-item-bottom"><span>{item.analysis_result?.type === "voice_conversation" ? "Voice chat" : `${item.input_type} · ${item.language}`}</span><button onClick={() => deleteHistoryItem(item.id)}>Delete</button></div>
+              <div className="history-item-bottom"><span>{item.analysis_result?.type === "voice_conversation" ? "Voice chat" : `${item.input_type} · ${item.language}`}</span><button onClick={() => deleteHistoryItem(item.id)}>{t("Delete")}</button></div>
             </article>)}
           </div>}
         </section>}
         {activePage === "profile" && <section className="standalone-page profile-page"><ProfileSettings user={user} inline /></section>}
         {activePage === "home" && <section className="dashboard-home">
-          <div className="dashboard-welcome"><div><div className="eyebrow"><Sparkles size={14}/> YOUR DIGITAL SAFETY WORKSPACE</div><h1>Good to see you.<br/><span>Stay one step safer.</span></h1><p className="hero-copy">Choose a tool to get started. Each feature has its own dedicated workspace.</p></div><div className="dashboard-shield"><ShieldCheck size={58}/><span>Pause. Check. Stay protected.</span></div></div>
-          <div className="dashboard-section-title"><div><div className="step-label">YOUR TOOLS</div><h2>What would you like to do?</h2></div><span>6 tools available</span></div>
+          <div className="dashboard-welcome"><div><div className="eyebrow"><Sparkles size={14}/> YOUR DIGITAL SAFETY WORKSPACE</div><h1>{t("Good to see you.")}<br/><span>{t("Stay one step safer.")}</span></h1><p className="hero-copy">{t("Choose a tool to get started. Each feature has its own dedicated workspace.")}</p></div><div className="dashboard-shield"><ShieldCheck size={58}/><span>Pause. Check. Stay protected.</span></div></div>
+          <div className="dashboard-section-title"><div><div className="step-label">{t("YOUR TOOLS")}</div><h2>{t("What would you like to do?")}</h2></div><span>{t("6 tools available")}</span></div>
           <div className="feature-grid">
-            {[["text","Text Detection","Check suspicious SMS, WhatsApp messages and copied text.","Paste text and get a clear risk assessment.",FileText,"jade"],["audio","Audio Analysis","Transcribe suspicious calls and analyse the conversation.","Upload or record audio, review the transcript and analyse.",AudioWaveform,"blue"],["screenshot","Screenshot Analysis","Extract text from message screenshots and check it.","Upload an image, review extracted text and analyse.",ImageIcon,"violet"],["ask","Ask It Out","Talk naturally with ScamShield and ask safety questions.","Voice conversation in English, Hindi or Telugu.",MessageCircle,"jade"],["report","I Got Scammed","Prepare a structured cybercrime complaint draft.","Organise incident details and evidence.",ShieldAlert,"rose"],["practice","Spot the Scam","Practise identifying scam calls with examples.","Learn warning signs through short scenarios.",ClipboardList,"amber"]].map(([key,title,desc,sub,Icon,tint])=><button key={key} className="feature-card" onClick={()=>navigateTo(key)}><span className={"feature-icon "+tint}><Icon size={22}/></span><span className="feature-card-title">{title}</span><span className="feature-card-desc">{desc}</span><span className="feature-card-foot">{sub}<ChevronRight size={16}/></span></button>)}
+            {[["text","Text Detection","Check suspicious SMS, WhatsApp messages and copied text.","Paste text and get a clear risk assessment.",FileText,"jade"],["audio","Audio Analysis","Transcribe suspicious calls and analyse the conversation.","Upload or record audio, review the transcript and analyse.",AudioWaveform,"blue"],["screenshot","Screenshot Analysis","Extract text from message screenshots and check it.","Upload an image, review extracted text and analyse.",ImageIcon,"violet"],["ask","Ask It Out","Talk naturally with ScamShield and ask safety questions.","Voice conversation in English, Hindi or Telugu.",MessageCircle,"jade"],["report","I Got Scammed","Prepare a structured cybercrime complaint draft.","Organise incident details and evidence.",ShieldAlert,"rose"],["practice","Spot the Scam","Practise identifying scam calls with examples.","Learn warning signs through short scenarios.",ClipboardList,"amber"]].map(([key,title,desc,sub,Icon,tint])=><button key={key} className="feature-card" onClick={()=>navigateTo(key)}><span className={"feature-icon "+tint}><Icon size={22}/></span><span className="feature-card-title">{t(title)}</span><span className="feature-card-desc">{t(desc)}</span><span className="feature-card-foot">{t(sub)}<ChevronRight size={16}/></span></button>)}
           </div>
-          <div className="dashboard-bottom-grid"><button className="dashboard-utility-card" onClick={()=>{navigateTo("history");loadHistory();}}><History size={20}/><span><strong>Analysis History</strong><small>Review your previous checks</small></span><ChevronRight size={17}/></button><button className="dashboard-utility-card" onClick={()=>{navigateTo("profile");}}><Settings size={20}/><span><strong>Profile Settings</strong><small>Manage your account</small></span><ChevronRight size={17}/></button></div>
+          <div className="dashboard-bottom-grid"><button className="dashboard-utility-card" onClick={()=>{navigateTo("history");loadHistory();}}><History size={20}/><span><strong>Analysis History</strong><small>{t("Review your previous checks")}</small></span><ChevronRight size={17}/></button><button className="dashboard-utility-card" onClick={()=>{navigateTo("profile");}}><Settings size={20}/><span><strong>Profile Settings</strong><small>{t("Manage your account")}</small></span><ChevronRight size={17}/></button></div>
         </section>}
         <section className="hero">
           <div className="eyebrow"><Sparkles size={14} /> DIGITAL SAFETY, IN YOUR LANGUAGE</div>
@@ -704,19 +712,19 @@ async function downloadPDFReport() {
         <section className="workspace">
           <div className="input-card">
             <div className="section-heading">
-              <div><div className="step-label">01 / MESSAGE CHECK</div><h2>What did you receive?</h2></div>
+              <div><div className="step-label">01 / MESSAGE CHECK</div><h2>{t("What did you receive?")}</h2></div>
               <span className="input-icon"><ScanSearch size={21} /></span>
             </div>
-            <label htmlFor="message">Paste the suspicious SMS, WhatsApp message or text from a call</label>
-            <textarea id="message" value={message} onChange={e => setMessage(e.target.value)} placeholder="Paste the message here. You can remove personal details first..." maxLength={8000} />
+            <label htmlFor="message">{t("Paste the suspicious SMS, WhatsApp message or text from a call")}</label>
+            <textarea id="message" value={message} onChange={e => setMessage(e.target.value)} placeholder={t("Paste the message here. You can remove personal details first...")} maxLength={8000} />
 
 
 <div className="image-upload">
   <div className="audio-heading">
     <span><ScanSearch size={17} /></span>
     <div>
-      <strong>Check a message screenshot</strong>
-      <p>Upload an SMS or WhatsApp screenshot. Sarvam Document AI will extract the text.</p>
+      <strong>{t("Check a message screenshot")}</strong>
+      <p>{t("Upload an SMS or WhatsApp screenshot. Sarvam Document AI will extract the text.")}</p>
     </div>
   </div>
   <input
@@ -734,15 +742,15 @@ async function downloadPDFReport() {
   <button className="transcribe-button" onClick={readScreenshot} disabled={!imageFile || parsingImage}>
     {parsingImage ? <><LoaderCircle className="spin" size={17} /> Reading screenshot...</> : <> <ScanSearch size={17} /> Extract text with Sarvam</>}
   </button>
-  <p className="image-hint">Extracted text will appear in the message box. Review it, then click Analyse message.</p>
+  <p className="image-hint">{t("Extracted text will appear in the message box. Review it, then click Analyse message.")}</p>
 </div>
 
 <div className="audio-upload">
   <div className="audio-heading">
     <span> <ScanSearch size={17} /> </span>
     <div>
-      <strong>Analyse a suspicious call</strong>
-      <p>Upload a recording and let Saaras convert speech into text.</p>
+      <strong>{t("Analyse a suspicious call")}</strong>
+      <p>{t("Upload a recording and let Saaras convert speech into text.")}</p>
     </div>
   </div>
 
@@ -783,16 +791,16 @@ async function downloadPDFReport() {
 
   {transcript && (
     <div className="transcript-box">
-      <strong>Transcription complete</strong>
+      <strong>{t("Transcription complete")}</strong>
       <p>{transcript}</p>
-      <span>Transcript added to the message box. Click Analyse message below.</span>
+      <span>{t("Transcript added to the message box. Click Analyse message below.")}</span>
     </div>
   )}
 </div>
 
-            <div className="textarea-footer"><button className="text-button" onClick={() => { setMessage(example); setResult(null); setError(""); }}>Try a sample message</button><span>{message.length}/8000</span></div>
+            <div className="textarea-footer"><button className="text-button" onClick={() => { setMessage(example); setResult(null); setError(""); }}>{t("Try a sample message")}</button><span>{message.length}/8000</span></div>
             <div className="controls">
-              <label className="language-control"><Languages size={17} /><span>Explain in</span>
+              <label className="language-control"><Languages size={17} /><span>{t("Explain in")}</span>
                 <select value={language} onChange={e => setLanguage(e.target.value)}><option>English</option><option>Telugu</option><option>Hindi</option></select>
               </label>
               <button className="analyze-button" onClick={analyze} disabled={loading || message.trim().length < 10}>
@@ -804,11 +812,11 @@ async function downloadPDFReport() {
           </div>
 
           <div className="result-card">
-            {!result && !loading && <div className="empty-state"><div className="empty-icon"><ShieldCheck size={34} /></div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>Your analysis appears here</h2><p>Paste a message and select Analyse. ScamShield will look for pressure tactics, requests for sensitive information and other warning signs.</p><div className="empty-tags"><span>Risk assessment</span><span>Evidence</span><span>Next steps</span></div></div>}
+            {!result && !loading && <div className="empty-state"><div className="empty-icon"><ShieldCheck size={34} /></div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>{t("Your analysis appears here")}</h2><p>{t("Paste a message and select Analyse. ScamShield will look for pressure tactics, requests for sensitive information and other warning signs.")}</p><div className="empty-tags"><span>Risk assessment</span><span>Evidence</span><span>Next steps</span></div></div>}
             {loading && <div className="empty-state"><LoaderCircle className="spin loading-icon" size={38} /><h2>Reviewing the message...</h2><p>ScamShield is checking the wording for common fraud indicators.</p></div>}
             {result && <div className="report">
-              <div className="report-top"><div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>Analysis complete</h2></div><span className={`risk-badge ${level}`}>{level} risk</span></div>
-              <button className="pdf-download-button" onClick={downloadPDFReport} disabled={downloadingPdf}>{downloadingPdf ? <><LoaderCircle className="spin" size={17} /> Preparing PDF...</> : <>Download report as PDF <span aria-hidden="true">↓</span></>}</button>
+              <div className="report-top"><div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>{t("Analysis complete")}</h2></div><span className={`risk-badge ${level}`}>{level} risk</span></div>
+              <button className="pdf-download-button" onClick={downloadPDFReport} disabled={downloadingPdf}>{downloadingPdf ? <><LoaderCircle className="spin" size={17} /> Preparing PDF...</> : <>{t("Download report as PDF")} <span aria-hidden="true">↓</span></>}</button>
               <div className={`score-panel ${level}`}><div><span className="score-label">HEURISTIC RISK SCORE</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
               <p className="summary">{result.summary}</p>
               {(level === "medium" || level === "high") && <FamilyWarning result={result} reportLanguage={language} inputText={message} />}
@@ -828,10 +836,10 @@ async function downloadPDFReport() {
             </div>}
                 <p className="image-hint">Safety warning and spoken doubt replies use this one shared audio player.</p>
               </div>
-              <div className="report-section"><h3>Warning signs found</h3>
+              <div className="report-section"><h3>{t("Warning signs found")}</h3>
                 {result.detected_tactics?.length ? result.detected_tactics.map((t, i) => <div className="tactic" key={i}><div className="tactic-title"><AlertTriangle size={16} />{t.name}</div><blockquote>“{t.evidence}”</blockquote><p>{t.explanation}</p></div>) : <div className="no-signs"><CheckCircle2 size={17} /> No clear scam tactic was identified in this text. Stay cautious.</div>}
               </div>
-              <div className="report-section"><h3>What you should do</h3><ul className="actions">{result.recommended_actions?.map((a, i) => <li key={i}><CheckCircle2 size={16} />{a}</li>)}</ul></div>
+              <div className="report-section"><h3>{t("What you should do")}</h3><ul className="actions">{result.recommended_actions?.map((a, i) => <li key={i}><CheckCircle2 size={16} />{a}</li>)}</ul></div>
               <p className="disclaimer">{result.disclaimer}</p>
             </div>}
           </div>
