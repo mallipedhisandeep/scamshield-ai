@@ -66,6 +66,7 @@ export default function App() {
   const voiceSpeechFramesRef = useRef(0);
   const voiceSourceRef = useRef(null);
   const voiceIdleSinceRef = useRef(0);
+  const voiceHistoryRecordIdRef = useRef(null);
 
   useEffect(() => () => {
     voiceActiveRef.current = false;
@@ -76,7 +77,7 @@ export default function App() {
 
   async function loadHistory() {
     const { data, error } = await supabase.from("analysis_history")
-      .select("id,input_type,language,input_text,risk_score,risk_level,summary,created_at")
+      .select("id,input_type,language,input_text,risk_score,risk_level,summary,analysis_result,created_at")
       .order("created_at", { ascending: false }).limit(50);
     if (error) setHistoryError(error.message);
     else setHistoryItems(data || []);
@@ -349,7 +350,32 @@ async function processVoiceTurn(blob, extension) {
     if (!reply) throw new Error("The voice assistant returned an empty reply.");
     const assistantEntry = { role: "assistant", content: reply };
     voiceHistoryRef.current = [...nextHistory, userEntry, assistantEntry].slice(-12);
+    const completeConversation = voiceHistoryRef.current;
     setVoiceMessages(items => [...items, assistantEntry]);
+
+    // Persist after every completed reply so the conversation survives refreshes.
+    const conversationRecord = {
+      user_id: user.id,
+      input_type: "audio",
+      language: detectedLanguage,
+      input_text: completeConversation.map(item => `${item.role === "user" ? "You" : "ScamShield"}: ${item.content}`).join("\\n\\n"),
+      risk_score: 0,
+      risk_level: "low",
+      summary: "Voice conversation",
+      analysis_result: { type: "voice_conversation", messages: completeConversation }
+    };
+    let saveResult;
+    if (voiceHistoryRecordIdRef.current) {
+      saveResult = await supabase.from("analysis_history")
+        .update(conversationRecord).eq("id", voiceHistoryRecordIdRef.current).eq("user_id", user.id);
+    } else {
+      saveResult = await supabase.from("analysis_history")
+        .insert(conversationRecord).select("id").single();
+      if (!saveResult.error) voiceHistoryRecordIdRef.current = saveResult.data.id;
+    }
+    if (saveResult.error) {
+      setError("Conversation is active, but saving it to history failed: " + saveResult.error.message);
+    }
 
     const speechResponse = await fetch(`${API_BASE}/api/speak-warning`, {
       method: "POST",
@@ -423,6 +449,7 @@ async function toggleVoiceQuestion() {
   setError("");
   setVoiceMessages([]);
   voiceHistoryRef.current = [];
+  voiceHistoryRecordIdRef.current = null;
   setVoiceTranscript("");
   setResult(null);
   setAudioUrl("");
@@ -558,9 +585,9 @@ async function downloadPDFReport() {
           {historyError && <p className="auth-message error">{historyError}</p>}
           {historyItems.length === 0 ? <div className="history-empty"><History size={30} /><h3>No saved reports yet</h3><p>Your completed scam checks will appear here.</p></div> : <div className="history-list">
             {historyItems.map(item => <article className="history-item" key={item.id}>
-              <div className="history-item-top"><span className={"risk-badge " + item.risk_level}>{item.risk_level} risk · {item.risk_score}/100</span><span>{new Date(item.created_at).toLocaleString()}</span></div>
-              <p>{item.summary || item.input_text || "Scam analysis"}</p>
-              <div className="history-item-bottom"><span>{item.input_type} · {item.language}</span><button onClick={() => deleteHistoryItem(item.id)}>Delete</button></div>
+              <div className="history-item-top">{item.analysis_result?.type === "voice_conversation" ? <span className="risk-badge">Voice conversation</span> : <span className={"risk-badge " + item.risk_level}>{item.risk_level} risk · {item.risk_score}/100</span>}<span>{new Date(item.created_at).toLocaleString()}</span></div>
+              {item.analysis_result?.type === "voice_conversation" ? <div className="history-conversation">{(item.analysis_result.messages || []).map((entry, index) => <p key={index}><strong>{entry.role === "user" ? "You" : "ScamShield"}:</strong> {entry.content}</p>)}</div> : <p>{item.summary || item.input_text || "Scam analysis"}</p>}
+              <div className="history-item-bottom"><span>{item.analysis_result?.type === "voice_conversation" ? "Voice chat" : `${item.input_type} · ${item.language}`}</span><button onClick={() => deleteHistoryItem(item.id)}>Delete</button></div>
             </article>)}
           </div>}
         </section>
