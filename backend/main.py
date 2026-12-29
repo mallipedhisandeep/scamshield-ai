@@ -433,7 +433,22 @@ async def transcribe_audio(file: UploadFile = File(...)):
                 data={"model": "saaras:v4", "mode": "transcribe"},
             )
         if response.status_code >= 400:
-            raise HTTPException(status_code=502, detail=f"Sarvam transcription failed (HTTP {response.status_code}). Check API access, audio format and credits.")
+            try:
+                error_data = response.json()
+                sarvam_error = error_data.get("error", {}) if isinstance(error_data, dict) else {}
+                error_message = sarvam_error.get("message") or error_data.get("detail") or "Unknown transcription error"
+                error_code = sarvam_error.get("code")
+                request_id = sarvam_error.get("request_id") or error_data.get("request_id")
+            except (ValueError, TypeError):
+                error_message = response.text[:500] or "Unknown transcription error"
+                error_code = None
+                request_id = None
+            detail = f"Sarvam transcription failed (HTTP {response.status_code}): {error_message}"
+            if error_code:
+                detail += f" [code: {error_code}]"
+            if request_id:
+                detail += f" [request: {request_id}]"
+            raise HTTPException(status_code=502, detail=detail)
         data = response.json()
         transcript = data.get("transcript", "").strip()
         if not transcript:
