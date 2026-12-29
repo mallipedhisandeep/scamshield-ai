@@ -74,7 +74,7 @@ export default function FamilyWarning({ result, inputText = "" }) {
   const [warning, setWarning] = useState("");
   const [error, setError] = useState("");
   const description = useMemo(() => describeMessage(inputText, result), [inputText, result]);
-  const template = `Scam alert: ${description[language]} ${SAFETY[language][description.kind]}`;
+  const template = `${t("Scam alert:")} ${description[language]} ${SAFETY[language][description.kind]}`;
 
   function openPreview() {
     setWarning(template);

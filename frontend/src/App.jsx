@@ -631,7 +631,7 @@ async function downloadPDFReport() {
           {historyError && <p className="auth-message error">{historyError}</p>}
           {historyItems.length === 0 ? <div className="history-empty standalone-empty"><History size={32}/><h3>{t("No saved reports yet")}</h3><p>{t("Your completed scam checks will appear here.")}</p></div> : <div className="history-page-list">
             {historyItems.map(item => <article className="history-item" key={item.id}>
-              <div className="history-item-top">{item.analysis_result?.type === "voice_conversation" ? <span className="risk-badge">{t("Voice conversation")}</span> : <span className={"risk-badge " + item.risk_level}>{item.risk_level} risk · {item.risk_score}/100</span>}<span>{new Date(item.created_at).toLocaleString()}</span></div>
+              <div className="history-item-top">{item.analysis_result?.type === "voice_conversation" ? <span className="risk-badge">{t("Voice conversation")}</span> : <span className={"risk-badge " + item.risk_level}>{t(item.risk_level)} {t("risk")} · {item.risk_score}/100</span>}<span>{new Date(item.created_at).toLocaleString()}</span></div>
               {item.analysis_result?.type === "voice_conversation" ? <div className="history-conversation">{Array.isArray(item.analysis_result.messages) && item.analysis_result.messages.length > 0 ? item.analysis_result.messages.map((entry, index) => <p key={index}><strong>{entry.role === "user" ? t("You") : "ScamShield"}:</strong> {entry.content}</p>) : item.input_text ? item.input_text.split(/\\n\\n/).filter(Boolean).map((line, index) => <p key={index}>{line}</p>) : <p className="history-transcript-empty">{t("No transcript was saved for this older voice session.")}</p>}</div> : <p>{item.summary || item.input_text || t("Scam analysis")}</p>}
               <div className="history-item-bottom"><span>{item.analysis_result?.type === "voice_conversation" ? t("Voice chat") : `${item.input_type} · ${item.language}`}</span><button onClick={() => deleteHistoryItem(item.id)}>{t("Delete")}</button></div>
             </article>)}
@@ -740,7 +740,7 @@ async function downloadPDFReport() {
   />
   {imagePreview && <img className="screenshot-preview" src={imagePreview} alt="Selected message screenshot preview" />}
   <button className="transcribe-button" onClick={readScreenshot} disabled={!imageFile || parsingImage}>
-    {parsingImage ? <><LoaderCircle className="spin" size={17} /> Reading screenshot...</> : <> <ScanSearch size={17} /> Extract text with Sarvam</>}
+    {parsingImage ? <><LoaderCircle className="spin" size={17} /> {t("Reading screenshot...")}</> : <> <ScanSearch size={17} /> {t("Extract text with Sarvam")}</>}
   </button>
   <p className="image-hint">{t("Extracted text will appear in the message box. Review it, then click Analyse message.")}</p>
 </div>
@@ -802,7 +802,7 @@ async function downloadPDFReport() {
             <div className="controls">
               <div className="language-control"><Languages size={17} /><span>{t("Analysis language")}</span><strong>{t(language)}</strong></div>
               <button className="analyze-button" onClick={analyze} disabled={loading || message.trim().length < 10}>
-                {loading ? <><LoaderCircle className="spin" size={18} /> Checking...</> : <>Analyse message <ScanSearch size={18} /></>}
+                {loading ? <><LoaderCircle className="spin" size={18} /> {t("Checking...")}</> : <>{t("Analyse message")} <ScanSearch size={18} /></>}
               </button>
             </div>
             {error && <div className="error-box"><AlertTriangle size={17} />{error}</div>}
@@ -817,10 +817,10 @@ async function downloadPDFReport() {
               <button className="pdf-download-button" onClick={downloadPDFReport} disabled={downloadingPdf}>{downloadingPdf ? <><LoaderCircle className="spin" size={17} /> Preparing PDF...</> : <>{t("Download report as PDF")} <span aria-hidden="true">↓</span></>}</button>
               <div className={`score-panel ${level}`}><div><span className="score-label">{t("HEURISTIC RISK SCORE")}</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
               <p className="summary">{result.summary}</p>
-              {(level === "medium" || level === "high") && <FamilyWarning result={result} reportLanguage={language} inputText={message} />}
+              {(level === "medium" || level === "high") && <FamilyWarning result={result} inputText={message} />}
               <div className="voice-warning">
                 <button className="transcribe-button" onClick={generateVoiceWarning} disabled={speaking}>
-                  {speaking ? <><LoaderCircle className="spin" size={17} /> Creating voice warning...</> : <><AudioLines size={17} /> Listen to safety warning</>}
+                  {speaking ? <><LoaderCircle className="spin" size={17} /> {t("Creating voice warning...")}</> : <><AudioLines size={17} /> {t("Listen to safety warning")}</>}
                 </button>
             {audioUrl && !voiceQuestionReply && <div className="shared-audio-player" aria-label="ScamShield spoken audio">
               <audio

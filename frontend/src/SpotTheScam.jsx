@@ -226,7 +226,7 @@ export default function SpotTheScam({ elderMode = false }) {
         // Audio is prepared but never autoplayed. The user chooses when to play it.
       } catch (error) {
         if (error.name !== "AbortError" && !cancelled) {
-          setAudioError(error.message || "Audio could not be played. Use the transcript below.");
+          setAudioError(error.message || t("Audio could not be played. Use the transcript below."));
           setAudioLoading(false);
         }
       }
@@ -242,7 +242,7 @@ export default function SpotTheScam({ elderMode = false }) {
       }
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [open, finished, round, language, elderMode]);
+  }, [open, finished, round, language, elderMode, calls]);
 
   function closeGame() {
     stopAudio();

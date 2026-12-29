@@ -146,6 +146,9 @@ const translations = {
     "SMS, WhatsApp messages and emails related to the incident": "ఘటనకు సంబంధించిన SMS, WhatsApp సందేశాలు మరియు ఇమెయిల్‌లు",
     "Clipboard access was blocked. Select the complaint text and copy it manually.": "క్లిప్‌బోర్డ్ యాక్సెస్ నిరోధించబడింది. ఫిర్యాదు వచనాన్ని ఎంచుకుని మాన్యువల్‌గా కాపీ చేయండి.",
     "Report generation failed. Please try again.": "నివేదిక రూపొందించడంలో విఫలమైంది. మళ్లీ ప్రయత్నించండి.",
+    "Scam alert:": "మోస హెచ్చరిక:",
+    "Audio could not be played. Use the transcript below.": "ఆడియో ప్లే కాలేదు. కింద ఉన్న ట్రాన్స్‌క్రిప్ట్‌ను ఉపయోగించండి.",
+    "Tap the audio player to start playback.": "ప్లేబ్యాక్ ప్రారంభించడానికి ఆడియో ప్లేయర్‌ను నొక్కండి.",
   },
   Hindi: {
     "WORKSPACE":"कार्यस्थल","Overview":"डैशबोर्ड","Text Detection":"टेक्स्ट जाँच","Audio Analysis":"ऑडियो विश्लेषण","Screenshot Analysis":"स्क्रीनशॉट विश्लेषण","Ask It Out":"पूछें","I Got Scammed":"मेरे साथ धोखाधड़ी हुई","Spot the Scam":"धोखाधड़ी पहचानें","Analysis History":"विश्लेषण इतिहास","Profile Settings":"प्रोफ़ाइल सेटिंग्स","Protection workspace":"सुरक्षा कार्यस्थल","AI-powered protection":"AI-संचालित सुरक्षा","Sign out":"साइन आउट",
@@ -287,6 +290,9 @@ const translations = {
     "SMS, WhatsApp messages and emails related to the incident": "घटना से जुड़े SMS, WhatsApp संदेश और ईमेल",
     "Clipboard access was blocked. Select the complaint text and copy it manually.": "क्लिपबोर्ड एक्सेस रोक दिया गया। शिकायत का टेक्स्ट चुनकर स्वयं कॉपी करें।",
     "Report generation failed. Please try again.": "रिपोर्ट नहीं बन सकी। कृपया फिर कोशिश करें।",
+    "Scam alert:": "धोखाधड़ी चेतावनी:",
+    "Audio could not be played. Use the transcript below.": "ऑडियो नहीं चल सका। नीचे दिया ट्रांसक्रिप्ट पढ़ें।",
+    "Tap the audio player to start playback.": "प्लेबैक शुरू करने के लिए ऑडियो प्लेयर पर टैप करें।",
 
   }
 };

@@ -263,7 +263,7 @@ export default function ReportHelper() {
             {FIELD_LABELS.map(([key, label]) => (
               <label key={key}>
                 <span>{t(label)}</span>
-                <textarea rows={key === "incident_timeline" ? 3 : 2} value={fields[key]} onChange={event => updateField(key, event.target.value)} />
+                <textarea rows={key === "incident_timeline" ? 3 : 2} value={fields[key] === "Not provided" ? t("Not provided") : fields[key]} onChange={event => updateField(key, event.target.value)} />
               </label>
             ))}
           </div>
