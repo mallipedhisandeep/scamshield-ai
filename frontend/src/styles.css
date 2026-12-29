@@ -1626,3 +1626,12 @@ button:focus-visible{outline:3px solid rgba(66,137,240,.34);outline-offset:3px}
 .dashboard-utility-card strong{color:#172f35!important}
 .dashboard-utility-card small{color:#465e53!important}
 @media(max-width:760px){.spot-scam-game .spot-scam-dialog{padding:16px;border-radius:19px}}
+
+/* Global language selector */
+.sidebar-language{margin:14px 6px 12px;padding:12px;border:1px solid rgba(255,255,255,.85);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(235,245,238,.55));backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 8px 22px rgba(27,65,47,.06),inset 0 1px 0 rgba(255,255,255,.9)}
+.sidebar-language label{display:flex;align-items:center;gap:7px;margin-bottom:8px;color:#29483c;font-size:11px;font-weight:750}
+.sidebar-language select,.auth-language select{width:100%;min-height:36px;padding:0 10px;border:1px solid #d7e5da;border-radius:9px;background:rgba(255,255,255,.88);color:#203b35;font:inherit;font-size:12px;outline-offset:2px}
+.auth-brand{position:relative}
+.auth-language{position:absolute;right:0;top:0;display:flex;align-items:center;gap:7px;color:#315849}
+.auth-language select{width:auto;min-width:112px}
+@media(max-width:760px){.sidebar-language{display:flex;align-items:center;gap:7px;flex:0 0 auto;margin:0;padding:5px 7px;border-radius:10px}.sidebar-language label{margin:0}.sidebar-language label span{display:none}.sidebar-language select{width:auto;min-height:32px;padding:0 6px}.app-sidebar{gap:6px}.auth-language{top:-2px}}
