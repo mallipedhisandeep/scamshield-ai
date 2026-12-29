@@ -191,3 +191,51 @@ def test_genuine_bank_notice_without_pressure_is_not_auto_flagged():
     assert "Account blocking threat" not in names
     assert "Urgency or pressure" not in names
     assert "KYC verification pressure" not in names
+
+
+@pytest.mark.parametrize(
+    ("language", "language_code", "speaker"),
+    [
+        ("English", "en-IN", "aparna_en_companion"),
+        ("Hindi", "hi-IN", "aparna_hi_customer"),
+        ("Telugu", "te-IN", "kavitha_te_conversation"),
+    ],
+)
+def test_bulbul_v4_uses_language_specific_personas(language, language_code, speaker):
+    payload = main.SpeakWarningRequest(text="Please stay safe.", language=language)
+    request = main.build_bulbul_v4_request(payload)
+    assert request["model"] == "bulbul:v4-flash"
+    assert request["language_code"] == language_code
+    assert request["speaker"] == speaker
+
+
+@pytest.mark.parametrize(
+    ("risk_level", "expected_pace"),
+    [("low", 0.9), ("medium", 1.0), ("high", 1.1)],
+)
+def test_bulbul_pace_matches_risk_level(risk_level, expected_pace):
+    payload = main.SpeakWarningRequest(
+        text="Please stay safe.", language="English", risk_level=risk_level
+    )
+    assert main.build_bulbul_v4_request(payload)["pace"] == expected_pace
+
+
+def test_elder_mode_slows_voice_and_adds_one_simple_instruction():
+    payload = main.SpeakWarningRequest(
+        text="High risk warning.", language="English",
+        risk_level="high", elder_mode=True,
+    )
+    request = main.build_bulbul_v4_request(payload)
+    assert request["pace"] == 0.8
+    assert request["text"].endswith("Do not pay. Call a family member.")
+    assert request["text"].count("Do not pay. Call a family member.") == 1
+
+
+def test_elder_mode_can_slow_practice_audio_without_adding_instruction():
+    payload = main.SpeakWarningRequest(
+        text="Practice example.", language="English",
+        risk_level="high", elder_mode=True, include_elder_instruction=False,
+    )
+    request = main.build_bulbul_v4_request(payload)
+    assert request["pace"] == 0.8
+    assert request["text"] == "Practice example."
