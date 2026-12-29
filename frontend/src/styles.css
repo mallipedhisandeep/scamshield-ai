@@ -1131,3 +1131,82 @@ body{
 .profile-section-title{display:flex;align-items:center;gap:8px;margin-top:24px;padding-top:20px;border-top:1px solid #e0e7f1;color:#2d4260;font-size:13px;font-weight:800}
 .profile-footnote{margin:14px 0 0;color:#7b899e;font-size:10px;line-height:1.6}
 @media(max-width:520px){.profile-modal{padding:20px;border-radius:18px}.profile-overlay{padding:10px}}
+
+
+/* DAY 5 RESPONSIVE FIXES — mobile header, account menu and narrow screens */
+.topbar{
+  position:relative;
+  z-index:40;
+  width:100%;
+  min-width:0;
+}
+.brand{min-width:0;flex-shrink:1}
+.account-area{min-width:0;flex:0 0 auto}
+.account-button{max-width:min(240px,42vw);min-width:0}
+.account-button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-menu{
+  z-index:90;
+  width:min(260px,calc(100vw - 24px));
+  max-width:calc(100vw - 24px);
+  overflow-wrap:anywhere;
+}
+.account-email{overflow-wrap:anywhere;word-break:break-word}
+footer{flex-wrap:wrap}
+.auth-footer{flex-wrap:wrap;gap:8px 16px}
+.profile-modal{overscroll-behavior:contain}
+@media(max-width:760px){
+  .topbar{
+    height:auto;
+    min-height:66px;
+    padding:10px 16px;
+    gap:10px;
+    align-items:center;
+  }
+  .topbar:has(.account-menu){
+    padding-bottom:190px;
+  }
+  .account-menu{top:calc(100% + 8px);right:0}
+  .account-area{gap:0}
+  .account-area .top-pill{display:none}
+  .account-button{max-width:44vw;padding:8px 10px;gap:7px}
+  .account-button span{max-width:clamp(64px,20vw,120px)}
+  .main{width:100%;min-width:0}
+  .hero,.workspace,.input-card,.result-card{min-width:0}
+}
+@media(max-width:420px){
+  .topbar{padding-left:12px;padding-right:12px;gap:7px}
+  .brand{font-size:18px;letter-spacing:-.6px;gap:8px}
+  .brand-icon{width:33px;height:33px;border-radius:11px}
+  .account-button{max-width:46vw;padding:8px 9px}
+  .account-button span{max-width:clamp(58px,18vw,82px);font-size:11px}
+  .main{padding-left:12px;padding-right:12px}
+  .input-card,.result-card{padding:16px}
+  .section-heading{gap:8px}
+  .section-heading h2{font-size:18px}
+  .history-drawer{padding:20px 16px}
+  .history-item-top{align-items:flex-start;flex-wrap:wrap}
+  .profile-overlay{align-items:flex-start;overflow-y:auto}
+  .profile-modal{width:100%;max-height:calc(100dvh - 20px);margin:auto 0;padding:18px}
+  .profile-modal-head h2{font-size:20px}
+  .auth-shell{padding:20px 14px}
+  .auth-layout{padding:34px 0}
+  .auth-intro h1{font-size:clamp(38px,11vw,48px);letter-spacing:-2px}
+  .auth-card{padding:22px 18px}
+  .auth-footer{justify-content:center;text-align:center}
+}
+@media(max-width:350px){
+  .brand{font-size:17px}
+  .brand-icon{width:31px;height:31px}
+  .account-button{width:38px;height:38px;justify-content:center;padding:0;border-radius:50%}
+  .account-button span{display:none}
+  .main{padding-left:10px;padding-right:10px}
+  .input-card,.result-card{padding:14px}
+  .controls{gap:10px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .profile-overlay{align-items:flex-start;overflow-y:auto}
+  .profile-modal{max-height:calc(100dvh - 20px);margin:10px 0}
+  .history-drawer{height:100dvh}
+  .auth-layout{padding:24px 0}
+  .auth-shell{min-height:100dvh}
+}
