@@ -235,6 +235,7 @@ function stopVoiceResources() {
 function beginVoiceActivityDetection() {
   if (!voiceActiveRef.current || !voiceAnalyserRef.current) return;
   if (voiceRafRef.current) cancelAnimationFrame(voiceRafRef.current);
+  voiceIdleSinceRef.current = Date.now();
   const analyser = voiceAnalyserRef.current;
   const samples = new Float32Array(analyser.fftSize);
   const tick = () => {
