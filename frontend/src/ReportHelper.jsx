@@ -39,7 +39,8 @@ const EVIDENCE_ITEMS = [
   "SMS, WhatsApp messages and emails related to the incident",
 ];
 
-export default function ReportHelper() {\n  const { language, t } = useLanguage();
+export default function ReportHelper() {
+  const { language, t } = useLanguage();
   const [story, setStory] = useState("");
 
   const [audioFile, setAudioFile] = useState(null);
