@@ -567,7 +567,7 @@ def build_bulbul_request(payload: SpeakWarningRequest) -> dict:
                 "medium": "aparna_en_companion",
                 "high": "shubh_en_recovery",
             },
-            "elder_instruction": "Do not pay or share any codes. Call a family member you trust.",
+            "elder_instruction": "Do not pay or share codes; call a family member you trust.",
         },
         "Hindi": {
             "language_code": "hi-IN",
@@ -576,7 +576,7 @@ def build_bulbul_request(payload: SpeakWarningRequest) -> dict:
                 "medium": "aparna_hi_customer",
                 "high": "priya_hi_recovery",
             },
-            "elder_instruction": "पैसे न भेजें और कोई कोड साझा न करें। परिवार के किसी सदस्य को फोन करें।",
+            "elder_instruction": "पैसे न भेजें और OTP न बताएं; परिवार के किसी सदस्य को फोन करें।",
         },
         "Telugu": {
             "language_code": "te-IN",
@@ -585,7 +585,7 @@ def build_bulbul_request(payload: SpeakWarningRequest) -> dict:
                 "medium": "kavitha_te_conversation",
                 "high": "tarun_te_narration",
             },
-            "elder_instruction": "డబ్బు పంపవద్దు. ఎలాంటి కోడ్‌లు చెప్పవద్దు. కుటుంబ సభ్యుడికి ఫోన్ చేయండి.",
+            "elder_instruction": "డబ్బు పంపవద్దు, OTP చెప్పవద్దు; నమ్మకమైన కుటుంబ సభ్యుడికి ఫోన్ చేయండి.",
         },
     }
     selected = language_settings[payload.language]
