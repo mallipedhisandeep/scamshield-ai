@@ -42,6 +42,7 @@ export default function App() {
   const [parsingImage, setParsingImage] = useState(false);
   const [imagePreview, setImagePreview] = useState("");
   const [speaking, setSpeaking] = useState(false);
+  const [elderMode, setElderMode] = useState(false);
   const [audioUrl, setAudioUrl] = useState("");
   const [downloadingPdf, setDownloadingPdf] = useState(false);
   const [recordingQuestion, setRecordingQuestion] = useState(false);
@@ -164,7 +165,12 @@ async function generateVoiceWarning() {
     const response = await fetch(`${API_BASE}/api/speak-warning`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: speechText, language }),
+      body: JSON.stringify({
+        text: speechText,
+        language,
+        risk_level: result.risk_level,
+        elder_mode: elderMode,
+      }),
     });
     if (!response.ok) {
       let detail = "Could not generate the spoken warning.";
@@ -391,7 +397,12 @@ async function processVoiceTurn(blob, extension) {
     const speechResponse = await fetch(`${API_BASE}/api/speak-warning`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: reply, language: detectedLanguage }),
+      body: JSON.stringify({
+        text: reply,
+        language: detectedLanguage,
+        risk_level: "medium",
+        elder_mode: elderMode,
+      }),
     });
     if (!speechResponse.ok) {
       const speechError = await speechResponse.json().catch(() => ({}));
@@ -630,6 +641,10 @@ async function downloadPDFReport() {
             <button className={recordingQuestion ? "voice-question-button recording" : "voice-question-button"} onClick={toggleVoiceQuestion}>
               {recordingQuestion ? <><MicOff size={18} /> End conversation</> : <><Mic size={18} /> Start voice conversation</>}
             </button>
+            <label className="elder-mode-toggle">
+              <input type="checkbox" checked={elderMode} onChange={event => setElderMode(event.target.checked)} />
+              <span><strong>Elder mode</strong><small>Slower speech and one simple safety instruction</small></span>
+            </label>
             {recordingQuestion && <p className="voice-recording-status"><span /> {voiceState === "thinking" ? "Thinking..." : voiceState === "speaking" ? "Speaking..." : voiceState === "tap-to-play" ? "Tap Play to hear my reply." : "Listening… speak whenever you're ready."}</p>}
             {voiceMessages.length > 0 && <div className="voice-chat-transcript" aria-live="polite">
               {voiceMessages.map((item, index) => <div className={item.role === "user" ? "voice-chat-message user" : "voice-chat-message assistant"} key={index}>
@@ -653,7 +668,7 @@ async function downloadPDFReport() {
               }}
             >Your browser does not support audio playback.</audio>}
           </div>
-          <SpotTheScam reportLanguage={language} />
+          <SpotTheScam reportLanguage={language} elderMode={elderMode} />
         </section>
 
         <section className="workspace">
