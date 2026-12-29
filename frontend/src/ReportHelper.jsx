@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Check, Clipboard, Download, Mic, MicOff, ShieldAlert, Upload, WandSparkles } from "lucide-react";
 import "./ReportHelper.css";
+import { useLanguage } from "./LanguageContext.jsx";
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL || "https://scamshield-api-rgyx.onrender.com").replace(/\/+$/, "");
 const EMPTY_FIELDS = {
@@ -38,9 +39,9 @@ const EVIDENCE_ITEMS = [
   "SMS, WhatsApp messages and emails related to the incident",
 ];
 
-export default function ReportHelper() {
+export default function ReportHelper() {\n  const { language, t } = useLanguage();
   const [story, setStory] = useState("");
-  const [language, setLanguage] = useState("English");
+
   const [audioFile, setAudioFile] = useState(null);
   const [recording, setRecording] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
@@ -186,7 +187,7 @@ export default function ReportHelper() {
         <span className="report-helper-icon"><ShieldAlert size={22} /></span>
         <div>
           <div className="report-helper-kicker">NEED HELP AFTER A SCAM?</div>
-          <h2 id="report-helper-title">I got scammed, help me report it</h2>
+          <h2 id="report-helper-title">{t("I got scammed, help me report it")}</h2>
           <p>Tell us what happened. ScamShield will prepare an editable complaint draft from the facts you provide.</p>
         </div>
       </div>
@@ -202,8 +203,8 @@ export default function ReportHelper() {
 
       <div className="report-helper-input">
         <div className="report-helper-controls">
-          <label htmlFor="report-helper-language">Story language</label>
-          <select id="report-helper-language" value={language} onChange={event => setLanguage(event.target.value)}>
+          <label htmlFor="report-helper-language">{t("Story language")}</label>
+          <select id="report-helper-language" value={language} disabled aria-label={t("Story language")}>
             <option>English</option>
             <option>Hindi</option>
             <option>Telugu</option>
@@ -238,7 +239,7 @@ export default function ReportHelper() {
       </div>
 
       <div className="report-helper-evidence">
-        <h3>Evidence checklist</h3>
+        <h3>{t("Evidence checklist")}</h3>
         <p>Keep any evidence you already have. Do not delay contacting your bank or 1930 to collect it.</p>
         {EVIDENCE_ITEMS.map(item => (
           <label key={item}>
@@ -255,7 +256,7 @@ export default function ReportHelper() {
       {hasDraft && (
         <div className="report-helper-output">
           <div className="report-helper-output-heading">
-            <div><h3>Review and edit the extracted details</h3><p>Anything not stated in your story is marked “Not provided”. Correct anything that needs changing.</p></div>
+            <div><h3>{t("Review and edit the extracted details")}</h3><p>Anything not stated in your story is marked “Not provided”. Correct anything that needs changing.</p></div>
           </div>
           <div className="report-helper-fields">
             {FIELD_LABELS.map(([key, label]) => (
@@ -265,7 +266,7 @@ export default function ReportHelper() {
               </label>
             ))}
           </div>
-          <label className="report-helper-draft-label" htmlFor="report-helper-draft">English complaint draft (editable)</label>
+          <label className="report-helper-draft-label" htmlFor="report-helper-draft">{t("English complaint draft (editable)")}</label>
           <textarea id="report-helper-draft" className="report-helper-draft" value={draft} onChange={event => setDraft(redactSensitiveText(event.target.value))} rows={13} />
           <div className="report-helper-actions">
             <button type="button" className="report-helper-primary" onClick={copyDraft}><Clipboard size={17} /> {copied ? <><Check size={16} /> Copied</> : "Copy complaint"}</button>
