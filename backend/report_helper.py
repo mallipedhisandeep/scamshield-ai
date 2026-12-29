@@ -7,6 +7,7 @@ from typing import Literal
 
 import httpx
 from fastapi import APIRouter, HTTPException
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 router = APIRouter()
@@ -189,7 +190,10 @@ incident_timeline, incident_date_time, amount_lost, payment_method, bank_or_app,
     except (ValueError, TypeError, KeyError, IndexError, json.JSONDecodeError):
         raise HTTPException(status_code=502, detail="Sarvam returned an invalid report draft. Please try again.")
 
-    return {
-        **report,
-        "privacy": "This draft was generated in memory only. ScamShield does not save or submit your story.",
-    }
+    return JSONResponse(
+        content={
+            **report,
+            "privacy": "This draft was generated in memory only. ScamShield does not save or submit your story.",
+        },
+        headers={"Cache-Control": "no-store"},
+    )
