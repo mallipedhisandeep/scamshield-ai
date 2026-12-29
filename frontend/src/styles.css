@@ -1368,3 +1368,62 @@ button:focus-visible{outline:3px solid rgba(66,137,240,.34);outline-offset:3px}
 .family-warning-actions button:disabled{opacity:.5;cursor:not-allowed}
 .family-warning-error{margin:0;color:#b42335;font-size:12px}
 @media(max-width:520px){.family-warning-panel{padding:13px}.family-warning-actions{display:grid;grid-template-columns:1fr}.family-warning-actions a,.family-warning-actions button{width:100%;min-height:52px}}
+
+
+/* Spot the Scam practice game */
+.spot-scam{margin:18px 0 0;padding:18px;border:1px solid rgba(132,155,196,.22);border-radius:18px;background:rgba(255,255,255,.72)}
+.spot-scam-intro{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.spot-scam-intro h3{margin:4px 0 5px;color:#1d3552;font-size:19px}
+.spot-scam-intro p{margin:0;color:#64748b;font-size:13px;line-height:1.5}
+.spot-scam-kicker{color:#5278c8;font-size:10px;font-weight:800;letter-spacing:1px}
+.spot-scam-launch,.spot-scam-next{min-height:50px;padding:12px 24px;border:0;border-radius:12px;background:linear-gradient(110deg,#2563eb,#6657d9);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.spot-scam-overlay{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:18px;background:rgba(13,24,43,.66);overflow-y:auto}
+.spot-scam-dialog{width:min(100%,620px);max-height:calc(100vh - 36px);overflow-y:auto;padding:22px;border:1px solid #d6e2f2;border-radius:22px;background:#f8fbff;box-shadow:0 24px 80px rgba(8,22,46,.3);color:#263b55}
+.spot-scam-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.spot-scam-header h2{margin:4px 0 14px;color:#1d2a40;font-size:23px}
+.spot-scam-close{flex:0 0 44px;width:44px;height:44px;border:0;border-radius:12px;background:#e8eef7;color:#334155;font-size:27px;cursor:pointer}
+.spot-scam-language{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 15px;color:#40536d;font-size:13px;font-weight:700}
+.spot-scam-language select{min-height:42px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#24364b;font:inherit}
+.spot-scam-progress{display:flex;justify-content:space-between;margin:12px 0 8px;color:#52657d;font-size:12px;font-weight:800}
+.spot-scam-progress-track{height:7px;margin-bottom:17px;overflow:hidden;border-radius:99px;background:#e4ebf5}
+.spot-scam-progress-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3978df,#7964dc);transition:width .2s ease}
+.spot-scam-call{padding:16px;border:1px solid #dbe5f2;border-radius:16px;background:#fff}
+.spot-scam-example-label{display:inline-block;margin-bottom:8px;padding:6px 9px;border-radius:7px;background:#fff4db;color:#8a5a08;font-size:10px;font-weight:900;letter-spacing:.5px}
+.spot-scam-call h3{margin:0 0 5px;color:#1e3552;font-size:18px}
+.spot-scam-call>p{margin:0 0 12px;color:#64748b;font-size:12px}
+.spot-scam-call audio{display:block;width:100%;margin:10px 0}
+.spot-scam-status,.spot-scam-audio-error{font-size:12px;color:#64748b}
+.spot-scam-audio-error{color:#9a5b13}
+.spot-scam-replay{min-height:44px;margin:4px 0 10px;padding:9px 14px;border:1px solid #c9d8ee;border-radius:10px;background:#edf4ff;color:#285a9c;font:inherit;font-weight:700;cursor:pointer}
+.spot-scam-replay:disabled{opacity:.5;cursor:not-allowed}
+.spot-scam-transcript{padding:11px 12px;border-radius:11px;background:#f3f6fb;color:#34465d}
+.spot-scam-transcript summary{cursor:pointer;font-size:13px;font-weight:800}
+.spot-scam-transcript p{margin:10px 0 0;white-space:pre-line;font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.spot-scam-choices{margin-top:17px}
+.spot-scam-choices>p{margin:0 0 9px;color:#40536d;font-size:13px;font-weight:800}
+.spot-scam-choices>div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.spot-scam-choices button{min-height:58px;border:0;border-radius:13px;color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer}
+.spot-scam-choices button:first-child{background:#c44747}
+.spot-scam-choices button:last-child{background:#16834b}
+.spot-scam-feedback{margin-top:16px;padding:16px;border:1px solid #d5e2f0;border-radius:15px;background:#fff}
+.spot-scam-feedback.correct{border-color:#b6dfc7;background:#f3fbf5}
+.spot-scam-feedback.incorrect{border-color:#f0d2ae;background:#fff9f0}
+.spot-scam-feedback h3{margin:0 0 13px;color:#1d3552;font-size:17px}
+.spot-scam-feedback strong{display:block;margin-top:10px;color:#344b67;font-size:12px}
+.spot-scam-feedback p{margin:4px 0 0;color:#52657d;font-size:13px;line-height:1.6}
+.spot-scam-feedback .spot-scam-next{width:100%;margin-top:16px}
+.spot-scam-finish{text-align:center;padding:22px 10px}
+.spot-scam-finish h3{margin:9px 0;color:#1d3552;font-size:21px}
+.spot-scam-score{margin:8px auto;color:#245fc0;font-size:54px;font-weight:900;letter-spacing:-2px}
+.spot-scam-score small{color:#718096;font-size:20px;letter-spacing:0}
+.spot-scam-finish p{max-width:420px;margin:0 auto 18px;color:#5d6f86;font-size:13px;line-height:1.6}
+.spot-scam-disclaimer{margin:15px 0 0;color:#77869a;font-size:11px;line-height:1.5}
+@media(max-width:520px){
+  .spot-scam{padding:14px}
+  .spot-scam-intro{align-items:flex-start;flex-direction:column}
+  .spot-scam-launch{width:100%}
+  .spot-scam-overlay{align-items:start;padding:8px}
+  .spot-scam-dialog{max-height:calc(100vh - 16px);padding:15px;border-radius:17px}
+  .spot-scam-choices>div{gap:9px}
+  .spot-scam-choices button{min-height:62px}
+}
