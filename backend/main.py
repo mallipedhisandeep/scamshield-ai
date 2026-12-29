@@ -40,6 +40,7 @@ app.add_middleware(
     "https://scamshield-ai-mallipedhi-sandeep-s-projects.vercel.app",
     "https://scamshield-ai-git-main-mallipedhi-sandeep-s-projects.vercel.app",
     "https://scamshield-ai-20.netlify.app",
+    "https://scamsheild-ai-20.netlify.app",
 ],
     allow_credentials=False,
     allow_methods=["GET", "POST"],
