@@ -197,7 +197,7 @@ export default function ReportHelper() {
       </div>
 
       <div className="report-helper-privacy">
-        <b>Privacy and safety:</b> Your story is processed only to create this draft and is not saved or logged by this feature. Never enter an OTP, PIN, password, CVV, Aadhaar number, or full account or card number. Such details are redacted before processing.
+        <b>Privacy and safety:</b> Your story is sent to Sarvam AI for transcription (if you use voice), translation and drafting. ScamShield does not save it to its database or write it to app logs. Sensitive details are redacted from the transcript before report extraction. Never say or enter an OTP, PIN, password, CVV, Aadhaar number, or full account or card number.
       </div>
 
       <div className="report-helper-input">
