@@ -15,11 +15,9 @@ const EMPTY_FIELDS = {
 
 function redactSensitiveText(value) {
   return String(value || "")
-    .replace(/\b(otp|one[- ]time password|verification code|security code|pin|upi pin|cvv)\b(\s*(?:is|was|:|=)?\s*)\d[\d\s-]{2,17}\b/gi, "$1$2[REDACTED]")
-    .replace(/\b(password|passcode)\b(\s*(?:is|was|:|=)\s*)[^\s,;]+/gi, "$1$2[REDACTED]")
-    .replace(/\b\d(?:[\s-]?\d){11}\b/g, "[REDACTED]")
-    .replace(/\b\d(?:[\s-]?\d){12,18}\b/g, "[REDACTED]")
-    .replace(/\b(account number|a\/c number|card number|debit card|credit card|aadhaar number)\b(\s*(?:is|was|ending in|:|=)?\s*)[\dXx*][\d\sXx*-]{3,24}/gi, "$1$2[REDACTED]")
+    .replace(/(otp|one[- ]time password|verification code|security code|pin|upi pin|cvv|ओटीपी|पिन|ఓటీపీ|సీవీవీ)(\s*(?:is|was|:|=|है|అంటే)?\s*)\d[\d\s-]{2,17}\b/gi, "$1$2[REDACTED]")
+    .replace(/(password|passcode|पासवर्ड|పాస్‌వర్డ్)(\s*(?:is|was|:|=|है|అంటే)\s*)[^\s,;]+/gi, "$1$2[REDACTED]")
+    .replace(/(account number|a\/c number|card number|debit card|credit card|aadhaar number|aadhaar|आधार नंबर|आधार संख्या|ఆధార్ నంబర్|ఆధార్ సంఖ్య)(\s*(?:is|was|ending in|:|=|है|అంటే)?\s*)[\dXx*][\d\sXx*-]{3,24}/gi, "$1$2[REDACTED]")
     .trim();
 }
 
