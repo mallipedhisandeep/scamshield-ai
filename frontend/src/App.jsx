@@ -64,6 +64,7 @@ export default function App() {
   const voiceSegmentStartedRef = useRef(0);
   const voiceLastSpeechRef = useRef(0);
   const voiceSpeechFramesRef = useRef(0);
+  const voiceSourceRef = useRef(null);
 
   useEffect(() => () => {
     voiceActiveRef.current = false;
@@ -208,6 +209,11 @@ async function transcribeAudio() {
 
 function stopVoiceResources() {
   voiceActiveRef.current = false;
+  if (voiceAudioRef.current) voiceAudioRef.current.pause();
+  if (voiceSourceRef.current) {
+    try { voiceSourceRef.current.stop(); } catch {}
+    voiceSourceRef.current = null;
+  }
   if (voiceRafRef.current) cancelAnimationFrame(voiceRafRef.current);
   voiceRafRef.current = null;
   if (voiceRecorderRef.current && voiceRecorderRef.current.state !== "inactive") {
@@ -358,8 +364,32 @@ async function processVoiceTurn(blob, extension) {
       try {
         await player.play();
       } catch {
-        setVoiceState("tap-to-play");
-        setError("Your browser blocked automatic audio. Tap Play on the audio player to hear the reply.");
+        // Mobile Safari/Chrome can reject HTMLAudioElement autoplay after network awaits.
+        // The AudioContext was resumed directly from the user's Start tap, so use it
+        // for the automatic response while retaining this single player for replay.
+        try {
+          const context = voiceContextRef.current;
+          if (!context || context.state === "closed") throw new Error("Audio context unavailable");
+          if (context.state === "suspended") await context.resume();
+          const bytes = await audioBlob.arrayBuffer();
+          const decoded = await context.decodeAudioData(bytes.slice(0));
+          const source = context.createBufferSource();
+          source.buffer = decoded;
+          source.connect(context.destination);
+          voiceSourceRef.current = source;
+          source.onended = () => {
+            voiceSourceRef.current = null;
+            if (voiceActiveRef.current) {
+              setVoiceState("listening");
+              beginVoiceActivityDetection();
+            }
+          };
+          source.start(0);
+          setVoiceState("speaking");
+        } catch {
+          setVoiceState("tap-to-play");
+          setError("Tap Play on the audio player to hear the reply. ScamShield will listen again after playback.");
+        }
       }
     });
   } catch (err) {
