@@ -95,6 +95,47 @@ def test_analysis_risk_level_is_aligned_with_score():
 
 
 
+def test_bulbul_v4_request_uses_language_specific_personas_and_risk_pace():
+    low = main.build_bulbul_request(main.SpeakWarningRequest(
+        text="Please verify independently.", language="English", risk_level="low"
+    ))
+    high = main.build_bulbul_request(main.SpeakWarningRequest(
+        text="Do not share your OTP.", language="Hindi", risk_level="high"
+    ))
+    telugu = main.build_bulbul_request(main.SpeakWarningRequest(
+        text="జాగ్రత్తగా ఉండండి.", language="Telugu", risk_level="medium"
+    ))
+
+    assert low["model"] == "bulbul:v4-flash"
+    assert low["speaker"] == "sanchita_en_companion"
+    assert low["pace"] == 0.9
+    assert high["speaker"] == "priya_hi_recovery"
+    assert high["pace"] == 1.1
+    assert telugu["language_code"] == "te-IN"
+    assert telugu["speaker"] == "kavitha_te_conversation"
+
+
+def test_elder_mode_slows_voice_and_adds_one_simple_instruction():
+    request = main.build_bulbul_request(main.SpeakWarningRequest(
+        text="ScamShield warning.", language="English", risk_level="high", elder_mode=True
+    ))
+    assert request["pace"] == 0.8
+    assert request["text"].count("Do not pay or share any codes.") == 1
+    assert "Call a family member you trust." in request["text"]
+
+
+def test_elder_mode_can_be_disabled_for_practice_call_transcripts():
+    request = main.build_bulbul_request(main.SpeakWarningRequest(
+        text="Caller: This is a practice call.",
+        language="English",
+        risk_level="high",
+        elder_mode=True,
+        include_elder_instruction=False,
+    ))
+    assert request["pace"] == 0.8
+    assert request["text"] == "Caller: This is a practice call."
+
+
 def test_speak_warning_requires_api_key(monkeypatch):
     monkeypatch.setattr(main, "SARVAM_API_KEY", None)
     response = client.post("/api/speak-warning", json={
