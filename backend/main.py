@@ -426,12 +426,12 @@ async def transcribe_audio(file: UploadFile = File(...)):
         raise HTTPException(status_code=413, detail="Audio file must be smaller than 15 MB.")
     try:
         async with httpx.AsyncClient(timeout=90.0) as client:
+            # Browsers may send codec parameters such as
+            # "audio/webm;codecs=opus". Sarvam expects the base MIME type.
+            audio_content_type = (file.content_type or "application/octet-stream").split(";", 1)[0].strip().lower()
             response = await client.post(
                 "https://api.sarvam.ai/speech-to-text",
                 headers={"api-subscription-key": SARVAM_API_KEY},
-                # Browsers may send codec parameters such as
-                # "audio/webm;codecs=opus". Sarvam expects the base MIME type.
-                audio_content_type = (file.content_type or "application/octet-stream").split(";", 1)[0].strip().lower()
                 files={"file": (file.filename, audio_bytes, audio_content_type)},
                 data={"model": "saaras:v4", "mode": "transcribe"},
             )
