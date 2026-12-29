@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
 import { Camera, Lock, Save, UserRound, X, LoaderCircle } from "lucide-react";
-import { supabase } from "./lib/supabase";\nimport { useLanguage } from "./LanguageContext.jsx";
+import { supabase } from "./lib/supabase";
+import { useLanguage } from "./LanguageContext.jsx";
 
-export default function ProfileSettings({ user, onClose, inline = false }) {\n  const { t } = useLanguage();
+export default function ProfileSettings({ user, onClose, inline = false }) {
+  const { t } = useLanguage();
   const [name, setName] = useState(user.user_metadata?.full_name || user.user_metadata?.name || "");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
