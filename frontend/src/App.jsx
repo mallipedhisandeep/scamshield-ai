@@ -755,7 +755,7 @@ async function downloadPDFReport() {
               <button className="pdf-download-button" onClick={downloadPDFReport} disabled={downloadingPdf}>{downloadingPdf ? <><LoaderCircle className="spin" size={17} /> Preparing PDF...</> : <>Download report as PDF <span aria-hidden="true">↓</span></>}</button>
               <div className={`score-panel ${level}`}><div><span className="score-label">HEURISTIC RISK SCORE</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
               <p className="summary">{result.summary}</p>
-              {(level === "medium" || level === "high") && <FamilyWarning result={result} reportLanguage={language} />}
+              {(level === "medium" || level === "high") && <FamilyWarning result={result} reportLanguage={language} inputText={message} />}
               <div className="voice-warning">
                 <button className="transcribe-button" onClick={generateVoiceWarning} disabled={speaking}>
                   {speaking ? <><LoaderCircle className="spin" size={17} /> Creating voice warning...</> : <><AudioLines size={17} /> Listen to safety warning</>}
