@@ -632,7 +632,7 @@ async function downloadPDFReport() {
           {historyItems.length === 0 ? <div className="history-empty standalone-empty"><History size={32}/><h3>{t("No saved reports yet")}</h3><p>{t("Your completed scam checks will appear here.")}</p></div> : <div className="history-page-list">
             {historyItems.map(item => <article className="history-item" key={item.id}>
               <div className="history-item-top">{item.analysis_result?.type === "voice_conversation" ? <span className="risk-badge">{t("Voice conversation")}</span> : <span className={"risk-badge " + item.risk_level}>{item.risk_level} risk · {item.risk_score}/100</span>}<span>{new Date(item.created_at).toLocaleString()}</span></div>
-              {item.analysis_result?.type === "voice_conversation" ? <div className="history-conversation">{Array.isArray(item.analysis_result.messages) && item.analysis_result.messages.length > 0 ? item.analysis_result.messages.map((entry, index) => <p key={index}><strong>{entry.role === "user" ? "You" : "ScamShield"}:</strong> {entry.content}</p>) : item.input_text ? item.input_text.split(/\\n\\n/).filter(Boolean).map((line, index) => <p key={index}>{line}</p>) : <p className="history-transcript-empty">No transcript was saved for this older voice session.</p>}</div> : <p>{item.summary || item.input_text || "Scam analysis"}</p>}
+              {item.analysis_result?.type === "voice_conversation" ? <div className="history-conversation">{Array.isArray(item.analysis_result.messages) && item.analysis_result.messages.length > 0 ? item.analysis_result.messages.map((entry, index) => <p key={index}><strong>{entry.role === "user" ? t("You") : "ScamShield"}:</strong> {entry.content}</p>) : item.input_text ? item.input_text.split(/\\n\\n/).filter(Boolean).map((line, index) => <p key={index}>{line}</p>) : <p className="history-transcript-empty">{t("No transcript was saved for this older voice session.")}</p>}</div> : <p>{item.summary || item.input_text || t("Scam analysis")}</p>}
               <div className="history-item-bottom"><span>{item.analysis_result?.type === "voice_conversation" ? t("Voice chat") : `${item.input_type} · ${item.language}`}</span><button onClick={() => deleteHistoryItem(item.id)}>{t("Delete")}</button></div>
             </article>)}
           </div>}
@@ -712,7 +712,7 @@ async function downloadPDFReport() {
         <section className="workspace">
           <div className="input-card">
             <div className="section-heading">
-              <div><div className="step-label">01 / MESSAGE CHECK</div><h2>{t("What did you receive?")}</h2></div>
+              <div><div className="step-label">{t("01 / MESSAGE CHECK")}</div><h2>{t("What did you receive?")}</h2></div>
               <span className="input-icon"><ScanSearch size={21} /></span>
             </div>
             <label htmlFor="message">{t("Paste the suspicious SMS, WhatsApp message or text from a call")}</label>
@@ -810,10 +810,10 @@ async function downloadPDFReport() {
           </div>
 
           <div className="result-card">
-            {!result && !loading && <div className="empty-state"><div className="empty-icon"><ShieldCheck size={34} /></div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>{t("Your analysis appears here")}</h2><p>{t("Paste a message and select Analyse. ScamShield will look for pressure tactics, requests for sensitive information and other warning signs.")}</p><div className="empty-tags"><span>Risk assessment</span><span>Evidence</span><span>Next steps</span></div></div>}
+            {!result && !loading && <div className="empty-state"><div className="empty-icon"><ShieldCheck size={34} /></div><div className="step-label">{t("02 / YOUR SAFETY REPORT")}</div><h2>{t("Your analysis appears here")}</h2><p>{t("Paste a message and select Analyse. ScamShield will look for pressure tactics, requests for sensitive information and other warning signs.")}</p><div className="empty-tags"><span>{t("Risk assessment")}</span><span>{t("Evidence")}</span><span>{t("Next steps")}</span></div></div>}
             {loading && <div className="empty-state"><LoaderCircle className="spin loading-icon" size={38} /><h2>{t("Reviewing the message...")}</h2><p>{t("ScamShield is checking the wording for common fraud indicators.")}</p></div>}
             {result && <div className="report">
-              <div className="report-top"><div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>{t("Analysis complete")}</h2></div><span className={`risk-badge ${level}`}>{t(level)} {t("risk")}</span></div>
+              <div className="report-top"><div><div className="step-label">{t("02 / YOUR SAFETY REPORT")}</div><h2>{t("Analysis complete")}</h2></div><span className={`risk-badge ${level}`}>{t(level)} {t("risk")}</span></div>
               <button className="pdf-download-button" onClick={downloadPDFReport} disabled={downloadingPdf}>{downloadingPdf ? <><LoaderCircle className="spin" size={17} /> Preparing PDF...</> : <>{t("Download report as PDF")} <span aria-hidden="true">↓</span></>}</button>
               <div className={`score-panel ${level}`}><div><span className="score-label">{t("HEURISTIC RISK SCORE")}</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
               <p className="summary">{result.summary}</p>
