@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { useAuth } from "./lib/AuthContext.jsx";
 import ProfileSettings from "./ProfileSettings.jsx";
 import FamilyWarning from "./FamilyWarning.jsx";
+import SpotTheScam from "./SpotTheScam.jsx";
 import { supabase } from "./lib/supabase";
 import {
   ShieldCheck,
@@ -643,6 +644,7 @@ async function downloadPDFReport() {
               }}
             >Your browser does not support audio playback.</audio>}
           </div>
+          <SpotTheScam reportLanguage={language} />
         </section>
 
         <section className="workspace">
