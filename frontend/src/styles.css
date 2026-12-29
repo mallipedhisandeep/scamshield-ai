@@ -1294,3 +1294,15 @@ button:focus-visible{outline:3px solid rgba(66,137,240,.34);outline-offset:3px}
 @keyframes voicePulse{50%{box-shadow:0 0 0 5px rgba(217,72,95,.12)}}
 @media(prefers-reduced-motion:reduce){.voice-question-button.recording{animation:none}}
 @media(max-width:520px){.voice-question-card{padding:13px}.voice-question-button{min-height:48px}}
+
+
+/* Conversational voice mode */
+.voice-chat-transcript{display:grid;gap:10px;max-height:320px;overflow:auto;margin-top:14px;padding:12px;border:1px solid rgba(91,145,226,.2);border-radius:13px;background:rgba(255,255,255,.58)}
+.voice-chat-message{max-width:92%;padding:10px 12px;border-radius:12px}
+.voice-chat-message.user{justify-self:end;background:linear-gradient(120deg,#e3efff,#e9e7ff);border:1px solid rgba(82,127,214,.16)}
+.voice-chat-message.assistant{justify-self:start;background:rgba(255,255,255,.88);border:1px solid rgba(105,139,190,.16)}
+.voice-chat-message strong{display:block;margin-bottom:4px;color:#3476cf;font-size:10px}
+.voice-chat-message p{margin:0;color:#34465d;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.voice-question-card .voice-player{display:block;width:100%;margin-top:13px}
+.voice-question-card .voice-recording-status{line-height:1.5}
+@media(max-width:520px){.voice-chat-transcript{max-height:260px;padding:9px}.voice-chat-message{max-width:96%}}
