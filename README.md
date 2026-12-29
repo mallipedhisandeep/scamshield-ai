@@ -147,7 +147,6 @@ scamshield-ai/
 │   └── workflows/
 │       └── ci.yml
 ├── .gitignore
-├── DEPLOYMENT.md
 ├── README.md
 ├── backend/
 │   ├── .env.example
@@ -177,7 +176,7 @@ scamshield-ai/
 │       └── lib/
 │           ├── AuthContext.jsx
 │           └── supabase.js
-└── netlify.toml
+└── README.md
 ```
 
 ## Run locally
