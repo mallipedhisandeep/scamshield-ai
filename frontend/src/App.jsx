@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useAuth } from "./lib/AuthContext.jsx";
 import ProfileSettings from "./ProfileSettings.jsx";
 import { supabase } from "./lib/supabase";
@@ -46,9 +46,25 @@ export default function App() {
   const [processingVoiceQuestion, setProcessingVoiceQuestion] = useState(false);
   const [voiceTranscript, setVoiceTranscript] = useState("");
   const [voiceQuestionReply, setVoiceQuestionReply] = useState(false);
+  const [voiceState, setVoiceState] = useState("idle");
+  const [voiceMessages, setVoiceMessages] = useState([]);
+
   const recorderRef = useRef(null);
   const recordingChunksRef = useRef([]);
   const voiceAudioRef = useRef(null);
+  const voiceStreamRef = useRef(null);
+  const voiceContextRef = useRef(null);
+  const voiceAnalyserRef = useRef(null);
+  const voiceRafRef = useRef(null);
+  const voiceActiveRef = useRef(false);
+  const voiceSpeakingRef = useRef(false);
+  const voiceHistoryRef = useRef([]);
+  const voiceRecorderRef = useRef(null);
+  const voiceChunksRef = useRef([]);
+  const voiceSegmentStartedRef = useRef(0);
+  const voiceLastSpeechRef = useRef(0);
+  const voiceSpeechFramesRef = useRef(0);
+
 
   async function loadHistory() {
     const { data, error } = await supabase.from("analysis_history")
@@ -184,113 +200,209 @@ async function transcribeAudio() {
 }
 
 
-async function answerVoiceQuestion(blob, extension = "webm") {
+function stopVoiceResources() {
+  voiceActiveRef.current = false;
+  if (voiceRafRef.current) cancelAnimationFrame(voiceRafRef.current);
+  voiceRafRef.current = null;
+  if (voiceRecorderRef.current && voiceRecorderRef.current.state !== "inactive") {
+    try { voiceRecorderRef.current.stop(); } catch {}
+  }
+  voiceStreamRef.current?.getTracks().forEach(track => track.stop());
+  voiceStreamRef.current = null;
+  voiceAnalyserRef.current = null;
+  if (voiceContextRef.current && voiceContextRef.current.state !== "closed") {
+    voiceContextRef.current.close().catch(() => {});
+  }
+  voiceContextRef.current = null;
+  setRecordingQuestion(false);
+  setProcessingVoiceQuestion(false);
+  setVoiceState("idle");
+}
+
+function beginVoiceActivityDetection() {
+  if (!voiceActiveRef.current || !voiceAnalyserRef.current) return;
+  const analyser = voiceAnalyserRef.current;
+  const samples = new Float32Array(analyser.fftSize);
+  const tick = () => {
+    if (!voiceActiveRef.current || !voiceAnalyserRef.current) return;
+    analyser.getFloatTimeDomainData(samples);
+    let energy = 0;
+    for (let i = 0; i < samples.length; i++) energy += samples[i] * samples[i];
+    const rms = Math.sqrt(energy / samples.length);
+    const now = Date.now();
+    const recorder = voiceRecorderRef.current;
+
+    if (!recorder || recorder.state === "inactive") {
+      if (rms > 0.025) voiceSpeechFramesRef.current += 1;
+      else voiceSpeechFramesRef.current = 0;
+      if (voiceSpeechFramesRef.current >= 3) startVoiceUtterance();
+    } else if (recorder.state === "recording") {
+      if (rms > 0.018) voiceLastSpeechRef.current = now;
+      const silentLongEnough = now - voiceLastSpeechRef.current > 1100;
+      const utteranceTooLong = now - voiceSegmentStartedRef.current > 24000;
+      if (silentLongEnough || utteranceTooLong) {
+        try { recorder.stop(); } catch {}
+      }
+    }
+    voiceRafRef.current = requestAnimationFrame(tick);
+  };
+  voiceRafRef.current = requestAnimationFrame(tick);
+}
+
+function startVoiceUtterance() {
+  if (!voiceActiveRef.current || !voiceStreamRef.current || voiceRecorderRef.current?.state === "recording") return;
+  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+  const mimeType = candidates.find(type => MediaRecorder.isTypeSupported(type));
+  let recorder;
+  try {
+    recorder = new MediaRecorder(voiceStreamRef.current, mimeType ? { mimeType } : undefined);
+  } catch {
+    setError("This browser cannot record microphone audio. Please try the latest Chrome or Safari.");
+    stopVoiceResources();
+    return;
+  }
+  voiceChunksRef.current = [];
+  voiceRecorderRef.current = recorder;
+  voiceSegmentStartedRef.current = Date.now();
+  voiceLastSpeechRef.current = Date.now();
+  voiceSpeechFramesRef.current = 0;
+  setVoiceState("listening");
+  recorder.ondataavailable = event => {
+    if (event.data?.size) voiceChunksRef.current.push(event.data);
+  };
+  recorder.onerror = () => {
+    setError("Microphone recording failed. Please check microphone permissions.");
+    if (voiceActiveRef.current) beginVoiceActivityDetection();
+  };
+  recorder.onstop = async () => {
+    const actualType = recorder.mimeType || mimeType || "audio/webm";
+    const extension = actualType.includes("mp4") ? "mp4" : "webm";
+    const blob = new Blob(voiceChunksRef.current, { type: actualType });
+    voiceRecorderRef.current = null;
+    if (blob.size < 1200 || !voiceActiveRef.current) {
+      if (voiceActiveRef.current) beginVoiceActivityDetection();
+      return;
+    }
+    await processVoiceTurn(blob, extension);
+  };
+  recorder.start(200);
+}
+
+async function processVoiceTurn(blob, extension) {
+  if (!voiceActiveRef.current) return;
   setProcessingVoiceQuestion(true);
-  setError("");
-  setResult(null);
-  setAudioUrl("");
-  setVoiceQuestionReply(true);
-  setVoiceTranscript("");
+  setVoiceState("thinking");
   try {
     const formData = new FormData();
-    formData.append("file", blob, `voice-question.${extension}`);
+    formData.append("file", blob, `voice-turn.${extension}`);
     const transcriptionResponse = await fetch(`${API_BASE}/api/transcribe`, { method: "POST", body: formData });
     const transcriptionData = await transcriptionResponse.json().catch(() => ({}));
-    if (!transcriptionResponse.ok) throw new Error(transcriptionData.detail || transcriptionData.error?.message || `Transcription service returned HTTP ${transcriptionResponse.status}.`);
+    if (!transcriptionResponse.ok) throw new Error(transcriptionData.detail || "I couldn't hear that clearly. Please try again.");
+    const spokenText = (transcriptionData.transcript || "").trim();
+    if (spokenText.length < 2) {
+      setVoiceState("listening");
+      setProcessingVoiceQuestion(false);
+      if (voiceActiveRef.current) beginVoiceActivityDetection();
+      return;
+    }
 
-    const spokenQuestion = (transcriptionData.transcript || "").trim();
-    if (spokenQuestion.length < 10) throw new Error("Please speak a little more clearly and ask a complete question.");
-    setVoiceTranscript(spokenQuestion);
-    setMessage(spokenQuestion);
-
-    const analysisResponse = await fetch(`${API_BASE}/api/analyze`, {
+    const detectedCode = (transcriptionData.language_code || "").toLowerCase();
+    const detectedLanguage = detectedCode.startsWith("te") ? "Telugu" : detectedCode.startsWith("hi") ? "Hindi" : detectedCode.startsWith("en") ? "English" : language;
+    setLanguage(detectedLanguage);
+    const nextHistory = voiceHistoryRef.current.slice(-10);
+    const userEntry = { role: "user", content: spokenText };
+    setVoiceMessages(items => [...items, userEntry]);
+    const chatResponse = await fetch(`${API_BASE}/api/voice-chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: spokenQuestion, language }),
+      body: JSON.stringify({ message: spokenText, history: nextHistory, language: detectedLanguage }),
     });
-    const analysisData = await analysisResponse.json();
-    if (!analysisResponse.ok) throw new Error(analysisData.detail || "Could not analyse your question.");
-    setResult(analysisData);
+    const chatData = await chatResponse.json().catch(() => ({}));
+    if (!chatResponse.ok) throw new Error(chatData.detail || "The voice assistant couldn't respond. Please try again.");
+    const reply = (chatData.reply || "").trim();
+    if (!reply) throw new Error("The voice assistant returned an empty reply.");
+    const assistantEntry = { role: "assistant", content: reply };
+    voiceHistoryRef.current = [...nextHistory, userEntry, assistantEntry].slice(-12);
+    setVoiceMessages(items => [...items, assistantEntry]);
 
-    const { error: saveError } = await supabase.from("analysis_history").insert({
-      user_id: user.id, input_type: "audio", language,
-      input_text: spokenQuestion, risk_score: analysisData.risk_score,
-      risk_level: analysisData.risk_level, summary: analysisData.summary,
-      analysis_result: analysisData
-    });
-    if (saveError) setError("Your answer is ready, but saving it to history failed: " + saveError.message);
-
-    const riskLabel = analysisData.risk_level === "high" ? "High risk." : analysisData.risk_level === "medium" ? "Medium risk." : "Low risk indicators.";
-    const shortSummary = (analysisData.summary || "Review the message carefully.").trim().slice(0, 180);
-    const firstAction = (analysisData.recommended_actions || [])[0] || "Verify through the organisation's official channel.";
-    const spokenAnswer = `ScamShield: ${riskLabel} ${shortSummary} ${firstAction} Never share your OTP, PIN or password.`;
     const speechResponse = await fetch(`${API_BASE}/api/speak-warning`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ text: spokenAnswer, language }),
+      body: JSON.stringify({ text: reply, language: detectedLanguage }),
     });
     if (!speechResponse.ok) {
-      let detail = "Analysis completed, but the spoken reply could not be generated.";
-      try { const data = await speechResponse.json(); detail = data.detail || detail; } catch {}
-      throw new Error(detail);
+      const speechError = await speechResponse.json().catch(() => ({}));
+      throw new Error(speechError.detail || "I couldn't play the spoken reply.");
     }
     const audioBlob = await speechResponse.blob();
     const nextUrl = URL.createObjectURL(audioBlob);
     setAudioUrl(nextUrl);
-  } catch (err) {
-    setError(err.message || "Voice question could not be completed.");
-  } finally {
+    setVoiceQuestionReply(true);
+    setVoiceState("speaking");
     setProcessingVoiceQuestion(false);
+    // The audio element is unlocked by the Start button on most mobile browsers.
+    requestAnimationFrame(async () => {
+      const player = voiceAudioRef.current;
+      if (!player || !voiceActiveRef.current) return;
+      player.src = nextUrl;
+      player.load();
+      try {
+        await player.play();
+      } catch {
+        setVoiceState("tap-to-play");
+        setError("Your browser blocked automatic audio. Tap Play on the audio player to hear the reply.");
+      }
+    });
+  } catch (err) {
+    setError(err.message || "Voice conversation failed.");
+    setVoiceState("listening");
+    setProcessingVoiceQuestion(false);
+    if (voiceActiveRef.current) setTimeout(() => beginVoiceActivityDetection(), 700);
   }
 }
 
 async function toggleVoiceQuestion() {
-  if (recordingQuestion) {
-    recorderRef.current?.stop();
-    setRecordingQuestion(false);
+  if (voiceActiveRef.current) {
+    stopVoiceResources();
     return;
   }
   if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
-    setError("Voice recording is not supported in this browser. Try the latest Chrome or Edge over HTTPS.");
+    setError("Voice mode is not supported in this browser. Use HTTPS with the latest Chrome or Safari.");
     return;
   }
   setError("");
+  setVoiceMessages([]);
+  voiceHistoryRef.current = [];
+  setVoiceTranscript("");
   setResult(null);
   setAudioUrl("");
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    const mimeCandidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
-    const mimeType = mimeCandidates.find(type => MediaRecorder.isTypeSupported(type));
-    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-    recordingChunksRef.current = [];
-    recorder.ondataavailable = event => {
-      if (event.data && event.data.size > 0) recordingChunksRef.current.push(event.data);
-    };
-    recorder.onerror = () => {
-      stream.getTracks().forEach(track => track.stop());
-      setRecordingQuestion(false);
-      setProcessingVoiceQuestion(false);
-      setError("The browser could not record audio. Check microphone permissions and try Chrome or Edge.");
-    };
-    recorder.onstop = async () => {
-      stream.getTracks().forEach(track => track.stop());
-      const actualType = recorder.mimeType || mimeType || "audio/webm";
-      const extension = actualType.includes("mp4") ? "mp4" : "webm";
-      const voiceBlob = new Blob(recordingChunksRef.current, { type: actualType });
-      if (voiceBlob.size < 1000) {
-        setError("The microphone recording was empty or too short. Speak for 2–20 seconds and try again.");
-        return;
-      }
-      await answerVoiceQuestion(voiceBlob, extension);
-    };
-    recorderRef.current = recorder;
-    recorder.start(250);
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) throw new Error("Audio processing is not supported in this browser.");
+    const context = new AudioContextClass();
+    await context.resume();
+    const source = context.createMediaStreamSource(stream);
+    const analyser = context.createAnalyser();
+    analyser.fftSize = 2048;
+    source.connect(analyser);
+    voiceStreamRef.current = stream;
+    voiceContextRef.current = context;
+    voiceAnalyserRef.current = analyser;
+    voiceActiveRef.current = true;
     setRecordingQuestion(true);
+    setVoiceState("listening");
+    setProcessingVoiceQuestion(false);
+    beginVoiceActivityDetection();
   } catch (err) {
-    setError(err.name === "NotAllowedError" ? "Microphone access was denied. Allow microphone access in your browser settings." : "Could not start the microphone. Please try again.");
+    stopVoiceResources();
+    setError(err.name === "NotAllowedError"
+      ? "Microphone access was denied. Allow microphone access in your browser settings and try again."
+      : err.message || "Could not start the microphone. Please try again.");
   }
 }
-
 
 async function readScreenshot() {
   if (!imageFile) {
