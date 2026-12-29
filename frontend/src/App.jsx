@@ -39,6 +39,7 @@ export default function App() {
   const [imagePreview, setImagePreview] = useState("");
   const [speaking, setSpeaking] = useState(false);
   const [audioUrl, setAudioUrl] = useState("");
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   async function loadHistory() {
     const { data, error } = await supabase.from("analysis_history")
@@ -202,6 +203,55 @@ async function readScreenshot() {
 }
 
 
+
+async function downloadPDFReport() {
+  if (!result) return;
+  setError("");
+  setDownloadingPdf(true);
+  try {
+    const inputType = audioFile ? "audio" : imageFile ? "image" : "text";
+    let imageData = null;
+    if (inputType === "image" && imageFile) {
+      imageData = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Could not read the selected screenshot."));
+        reader.readAsDataURL(imageFile);
+      });
+    }
+    const response = await fetch(`${API_BASE}/api/report/pdf`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        input_type: inputType,
+        input_text: message.trim(),
+        language,
+        report: result,
+        image_data: imageData,
+        image_name: imageFile?.name || null,
+      }),
+    });
+    if (!response.ok) {
+      let detail = "Could not generate the PDF report.";
+      try { const data = await response.json(); detail = data.detail || detail; } catch {}
+      throw new Error(detail);
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `scamshield-report-${new Date().toISOString().slice(0, 10)}.pdf`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+  } catch (err) {
+    setError(err.message || "Could not download the PDF report.");
+  } finally {
+    setDownloadingPdf(false);
+  }
+}
+
   const level = result?.risk_level || "low";
 
   return (
@@ -348,6 +398,7 @@ async function readScreenshot() {
             {loading && <div className="empty-state"><LoaderCircle className="spin loading-icon" size={38} /><h2>Reviewing the message...</h2><p>ScamShield is checking the wording for common fraud indicators.</p></div>}
             {result && <div className="report">
               <div className="report-top"><div><div className="step-label">02 / YOUR SAFETY REPORT</div><h2>Analysis complete</h2></div><span className={`risk-badge ${level}`}>{level} risk</span></div>
+              <button className="pdf-download-button" onClick={downloadPDFReport} disabled={downloadingPdf}>{downloadingPdf ? <><LoaderCircle className="spin" size={17} /> Preparing PDF...</> : <>Download report as PDF <span aria-hidden="true">↓</span></>}</button>
               <div className={`score-panel ${level}`}><div><span className="score-label">HEURISTIC RISK SCORE</span><div className="score-number">{result.risk_score}<small>/100</small></div></div><div className="score-symbol"><AlertTriangle size={25} /></div></div>
               <p className="summary">{result.summary}</p>
               <div className="voice-warning">
