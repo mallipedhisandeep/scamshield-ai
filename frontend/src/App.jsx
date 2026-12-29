@@ -190,7 +190,7 @@ async function answerVoiceQuestion(blob) {
   try {
     const formData = new FormData();
     formData.append("file", blob, "voice-question.webm");
-    const transcriptionResponse = await fetch(${API_BASE}/api/transcribe, { method: "POST", body: formData });
+    const transcriptionResponse = await fetch(`${API_BASE}/api/transcribe`, { method: "POST", body: formData });
     const transcriptionData = await transcriptionResponse.json();
     if (!transcriptionResponse.ok) throw new Error(transcriptionData.detail || "Could not understand the voice question.");
     const spokenQuestion = (transcriptionData.transcript || "").trim();
@@ -198,7 +198,7 @@ async function answerVoiceQuestion(blob) {
     setVoiceTranscript(spokenQuestion);
     setMessage(spokenQuestion);
 
-    const analysisResponse = await fetch(${API_BASE}/api/analyze, {
+    const analysisResponse = await fetch(`${API_BASE}/api/analyze`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: spokenQuestion, language }),
@@ -219,7 +219,7 @@ async function answerVoiceQuestion(blob) {
     const tactics = (analysisData.detected_tactics || []).slice(0, 4).map(item => `${item.name}. ${item.explanation}`).join(" ");
     const actions = (analysisData.recommended_actions || []).slice(0, 3).join(" ");
     const spokenAnswer = `ScamShield response. ${riskLabel} ${analysisData.summary} ${tactics} What you should do: ${actions} Remember, this is an automated assessment, not proof that a message is fraudulent.`.slice(0, 2450);
-    const speechResponse = await fetch(${API_BASE}/api/speak-warning, {
+    const speechResponse = await fetch(`${API_BASE}/api/speak-warning`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text: spokenAnswer, language }),
