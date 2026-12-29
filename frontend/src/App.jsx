@@ -47,6 +47,7 @@ export default function App() {
   const [voiceTranscript, setVoiceTranscript] = useState("");
   const recorderRef = useRef(null);
   const recordingChunksRef = useRef([]);
+  const voiceAudioRef = useRef(null);
 
   async function loadHistory() {
     const { data, error } = await supabase.from("analysis_history")
@@ -217,9 +218,9 @@ async function answerVoiceQuestion(blob, extension = "webm") {
     if (saveError) setError("Your answer is ready, but saving it to history failed: " + saveError.message);
 
     const riskLabel = analysisData.risk_level === "high" ? "High risk." : analysisData.risk_level === "medium" ? "Medium risk." : "Low risk indicators.";
-    const tactics = (analysisData.detected_tactics || []).slice(0, 4).map(item => `${item.name}. ${item.explanation}`).join(" ");
-    const actions = (analysisData.recommended_actions || []).slice(0, 3).join(" ");
-    const spokenAnswer = `ScamShield response. ${riskLabel} ${analysisData.summary} ${tactics} What you should do: ${actions} Remember, this is an automated assessment, not proof that a message is fraudulent.`.slice(0, 2450);
+    const shortSummary = (analysisData.summary || "Review the message carefully.").trim().slice(0, 180);
+    const firstAction = (analysisData.recommended_actions || [])[0] || "Verify through the organisation's official channel.";
+    const spokenAnswer = `ScamShield: ${riskLabel} ${shortSummary} ${firstAction} Never share your OTP, PIN or password.`;
     const speechResponse = await fetch(`${API_BASE}/api/speak-warning`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -233,7 +234,9 @@ async function answerVoiceQuestion(blob, extension = "webm") {
     const audioBlob = await speechResponse.blob();
     const nextUrl = URL.createObjectURL(audioBlob);
     setAudioUrl(nextUrl);
-    try { await new Audio(nextUrl).play(); } catch { /* The on-screen audio player remains available if autoplay is blocked. */ }
+    const voiceAudio = new Audio(nextUrl);
+    voiceAudioRef.current = voiceAudio;
+    try { await voiceAudio.play(); } catch { /* User can press Play in the on-screen player. */ }
   } catch (err) {
     setError(err.message || "Voice question could not be completed.");
   } finally {
@@ -455,7 +458,11 @@ async function downloadPDFReport() {
   </button>
   {recordingQuestion && <p className="voice-recording-status"><span /> Recording your question. Press Stop when you finish.</p>}
   {voiceTranscript && <div className="voice-transcript"><strong>You asked</strong><p>{voiceTranscript}</p></div>}
-  {audioUrl && result && <p className="image-hint">Your spoken answer is playing. You can replay it in the safety report below.</p>}
+  {audioUrl && result && <div className="voice-reply-controls">
+    <p className="image-hint">Short spoken answer. Use the controls to pause, stop or replay.</p>
+    <audio className="voice-player" controls preload="none" src={audioUrl} />
+    <button type="button" className="transcribe-button" onClick={() => { if (voiceAudioRef.current) { voiceAudioRef.current.pause(); voiceAudioRef.current.currentTime = 0; } }}>Stop spoken answer</button>
+  </div>}
 </div>
 
 <div className="audio-upload">
