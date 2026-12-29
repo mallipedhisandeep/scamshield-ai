@@ -2,169 +2,147 @@
 
 **Pause. Check. Stay protected.**
 
-ScamShield is a multilingual scam-awareness application that helps people examine suspicious SMS messages, WhatsApp messages, call recordings, and message screenshots. It combines AI-generated analysis with rule-based warning-sign detection, then presents a risk indicator, supporting evidence, and practical next steps.
+ScamShield is a multilingual digital-safety assistant. It helps people understand suspicious messages and calls, review warning signs, prepare safer next steps, protect family members, practise scam awareness, and prepare an editable cybercrime complaint draft.
 
-ScamShield has a **global website language setting** for English, Telugu and Hindi. The selected language persists across sign-in, dashboard and feature workspaces.
+> **Important:** ScamShield is an awareness aid, not a fraud-detection authority. Its 0–100 score is a heuristic warning indicator, not a calibrated probability of fraud. A low score does not prove that a message, caller, or link is safe.
 
-> **Important:** ScamShield is an awareness aid, not a fraud-detection authority. Its score is a heuristic warning indicator, not the probability that a message is fraudulent. A low score does not prove that a message, caller, or link is safe.
+## Languages
 
----
+The website interface supports English, Telugu and Hindi through one global language selector. The selected language is persisted in the browser and shared by the sign-in screen, dashboard and feature workspaces. Analysis/report language and the language spoken in a conversation are separate choices where the feature requires them.
 
 ## Features
 
-### 1. Analyse suspicious text
-- Paste SMS, WhatsApp messages, or other suspicious text.
-- Analyse text with Sarvam 105B.
-- Combine model findings with deterministic, rule-based checks for common warning signs.
-- Identify tactics such as urgency and pressure, account-blocking threats, KYC prompts, impersonation claims, suspicious links, requests for OTPs or credentials, and remote-access requests.
-- Display quoted evidence, explanations, a summary, and recommended safety actions.
+### 1. Text scam analysis
+- Paste SMS, WhatsApp messages, copied text or a transcript.
+- Sarvam 105B analysis is combined with deterministic rule-based warning-sign checks.
+- Show the heuristic score, risk level, summary, tactics, quoted evidence and practical next steps.
+- Risk labels are aligned with the score: Low (0–29), Medium (30–69), High (70–100).
 
-### 2. Read message screenshots
-- Upload a JPG, PNG, or TIFF screenshot of a message.
-- Extract readable text with Sarvam Document AI Parse.
-- Review the extracted text in the message box before running the scam analysis.
-- Screenshot uploads are limited to 10 MB by the backend.
+### 2. Screenshot analysis
+- Upload a message screenshot (JPG, PNG or TIFF).
+- Sarvam Document AI Parse extracts text.
+- Review/edit extracted text before submitting it to the same analysis workflow.
 
-### 3. Transcribe suspicious call recordings
-- Upload an audio recording in supported formats, including WAV, MP3, AAC, FLAC, OGG, OPUS, M4A, MP4, AIFF, AMR, WMA, and WEBM.
-- Convert speech to text with Sarvam Saaras v4.
-- Review the transcript and send it to the same analysis flow used for text.
-- Audio uploads are limited to 15 MB by the backend.
+### 3. Audio transcription and analysis
+- Upload a supported call recording.
+- Sarvam Saaras v4 transcribes it.
+- Review the transcript and submit it to the same analysis workflow.
 
-### 4. Listen to safety warnings
-- Generate an audio warning from the analysis using Sarvam Bulbul v4 Flash, with delivery pace matched to the risk level.
+### 4. Conversational voice assistant
+- Talk naturally in English, Hindi or Telugu using the browser microphone.
+- Saaras transcribes speech, Sarvam 105B generates the response, and Bulbul speaks the reply.
+- Elder mode uses slower speech and simpler spoken instructions.
+- Voice turns can be saved in the signed-in user's Supabase analysis history.
 
-### 5. Conversational voice assistant
-- Talk naturally with ScamShield in English, Hindi or Telugu.
-- Browser microphone capture, Saaras transcription, Sarvam 105B responses and Bulbul speech support conversational turns.
-- Elder mode offers slower speech and simpler spoken instructions.
+### 5. Spoken safety warning
+- Generate a spoken warning from an analysis using Sarvam Bulbul v4 Flash.
+- The app uses one shared audio player for the spoken warning and voice responses.
 
 ### 6. Complaint report helper
-- Type or record an incident story, transcribe voice input, redact sensitive details and translate where required.
-- Extract structured complaint fields and prepare an editable English complaint draft.
-- Copy or download the draft; the app does not submit it to authorities or contact a bank.
+- Type an incident story or record/upload audio for transcription.
+- Redact sensitive details, translate Telugu/Hindi input for drafting, and extract structured complaint fields.
+- Review and edit the incident timeline, date/time, amount, payment method, bank/app, transaction reference and contact details.
+- Prepare an editable English complaint draft that can be copied or downloaded.
+- This is a draft only: ScamShield does not submit it to authorities or contact the user's bank.
+- The evidence checklist is a reminder for the user; it is not proof that an item exists or has been uploaded.
 
 ### 7. Warn my family
-- Generate a contextual warning in English, Hindi or Telugu.
-- Review and edit the message before manually sharing it through WhatsApp.
+- Generate a contextual warning using the current global interface language.
+- Review and edit it, then manually share through WhatsApp or copy it.
+- Nothing is sent until the user chooses a recipient and confirms in WhatsApp.
 
 ### 8. Spot the Scam practice game
-- Play five randomized fictional scam-awareness calls in English, Hindi or Telugu.
-- Score each round and review warning signs and safer actions. Practice examples do not verify real callers.
+- Five randomized fictional call scenarios.
+- English, Hindi and Telugu scenarios with generated practice audio and readable transcripts.
+- Score each round and review warning signs and safer actions.
+- These are fictional training examples; a “safe” answer does not verify a real caller.
 
-### 9. Profile and analysis history
+### 9. Accounts, profile and history
+- Supabase email/password sign-up and sign-in, Google OAuth and password reset.
+- Edit profile name, upload an avatar and change an email/password account password.
 - Review and delete saved analysis reports and voice conversations.
-- Update profile details, avatar and password.
-- Hear the warning in English, Telugu, or Hindi. Optional Elder mode slows speech and adds one short, localized safety instruction.
-- Play the generated WAV audio in the app.
+- User-owned history must be protected by Supabase Row Level Security (RLS).
 
-### 5. Risk report and safety guidance
-Each completed analysis can include:
-- A heuristic score from 0 to 100.
-- A risk label: Low, Medium, or High.
-- A plain-language summary.
-- Detected warning signs with evidence from the submitted content.
-- Recommended actions to help the user respond safely.
-- A disclaimer explaining the limitations of the assessment.
+### 10. PDF reports
+- Generate a downloadable PDF for a completed analysis.
+- Includes the risk score/level, summary, evidence, recommendations and disclaimer.
+- Screenshot reports may include the source image; audio reports include the transcript rather than the original recording.
+- PDFs are generated on demand and returned to the browser.
 
-The backend keeps the risk label aligned with the score: Low (0–29), Medium (30–69), and High (70–100). Rule-based findings can raise the score when warning signs are present; this does not make the score a calibrated probability.
+## How the system works
 
-### 6. Accounts and profile settings
-- Sign up and sign in with email and password.
-- Continue with Google using Supabase Auth.
-- Request a password-reset email.
-- Update the profile name, upload an avatar and change an email/password login password.
-- Choose a global website language (English, Telugu or Hindi); the selection is saved in the browser.
-- Upload a profile picture (JPG, PNG, or WebP; maximum 3 MB).
-- Change the account password for email/password accounts.
-- Sign out.
+1. The React/Vite frontend collects text, screenshot or audio input.
+2. Screenshot input is parsed by Sarvam Document AI; audio input is transcribed by Saaras.
+3. The FastAPI backend sends text to Sarvam 105B and combines model output with rule-based checks.
+4. The backend validates the result and aligns the risk label with its heuristic score.
+5. The frontend presents the report and can request a Bulbul spoken warning.
+6. Signed-in users can save supported report/voice history to Supabase.
 
-### 7. Downloadable PDF reports
-- Download a PDF copy of a completed analysis directly from the report panel.
-- Text reports include the submitted text and full ScamShield analysis.
-- Screenshot reports include the original uploaded image (when it can be decoded) and the extracted/submitted text, followed by the analysis.
-- Audio reports include the transcript used for analysis. The original audio recording is intentionally not embedded.
-- PDFs include the risk score and level, summary, detected warning signs and evidence, recommended actions, disclaimer, and generation timestamp.
-- PDF files are generated on demand by the backend and are not stored by ScamShield.
+## Technology and hosting
 
-### 8. Personal analysis history
-- Save completed analyses to Supabase.
-- Store the input type, selected explanation language, submitted text, risk score and level, summary, full analysis result, and timestamp.
-- View recent reports from the account menu.
-- Delete individual history entries.
-- The database must have Row Level Security (RLS) policies that restrict records to their owning user.
-
----
-
-## How it works
-
-1. The user pastes text or uploads a screenshot/audio recording.
-2. For screenshots, Document AI extracts the message text. For audio, Saaras transcribes the recording.
-3. The user reviews the extracted text and chooses an explanation language.
-4. The FastAPI backend sends the text to Sarvam 105B and supplements the response with rule-based warning-sign checks.
-5. The backend validates the response and aligns the risk label with the heuristic score.
-6. The frontend displays the safety report and can request a spoken warning from Bulbul.
-7. When signed in, the completed report is saved to the user's Supabase analysis history.
-
-## Technology stack
-
-| Layer | Technology |
+| Layer | Technology / provider |
 |---|---|
-| Frontend | React, Vite, JavaScript |
-| UI icons | Lucide React |
+| Frontend | React, Vite, JavaScript, Lucide React |
+| Current frontend hosting | Netlify |
+| Planned frontend destination | Cloudflare Pages |
 | Backend API | Python, FastAPI, Pydantic |
-| AI scam analysis | Sarvam 105B Chat Completions |
-| Screenshot text extraction | Sarvam Document AI Parse |
+| Current backend hosting | Render |
+| Scam analysis | Sarvam 105B |
+| Screenshot extraction | Sarvam Document AI Parse |
 | Speech-to-text | Sarvam Saaras v4 |
 | Text-to-speech | Sarvam Bulbul v4 Flash |
 | Authentication | Supabase Auth |
-| Database and report history | Supabase (PostgreSQL) |
+| Database/history | Supabase PostgreSQL |
 | Profile pictures | Supabase Storage |
-| Frontend deployment | Netlify (current); Cloudflare Pages (planned) |
-| Backend deployment | Render |
+| CI | GitHub Actions (frontend build + backend tests) |
 
----
+**Production request path:** Browser → Netlify frontend → Render FastAPI backend → Sarvam APIs. The frontend also connects directly to Supabase for Auth, history and avatar storage. Sarvam credentials must remain on the backend.
 
-## Project structure
+## Repository structure
 
 ```text
 scamshield-ai/
+├── .github/
+│   └── workflows/
+│       └── ci.yml
 ├── backend/
 │   ├── main.py
+│   ├── report_helper.py
 │   ├── requirements.txt
 │   ├── .env.example
 │   └── tests/
-│       └── test_main.py
+│       ├── test_main.py
+│       └── test_report_helper.py
 ├── frontend/
+│   ├── .nvmrc
+│   ├── .env.example
 │   ├── index.html
 │   ├── package.json
-│   ├── .env.example
 │   ├── vite.config.js
 │   └── src/
 │       ├── App.jsx
 │       ├── AuthPage.jsx
+│       ├── FamilyWarning.jsx
+│       ├── LanguageContext.jsx
 │       ├── ProfileSettings.jsx
-│       ├── main.jsx
+│       ├── ReportHelper.jsx
+│       ├── SpotTheScam.jsx
 │       ├── styles.css
 │       └── lib/
 │           ├── AuthContext.jsx
 │           └── supabase.js
-└── README.md
+└── netlify.toml
 ```
-
----
 
 ## Run locally
 
 ### Requirements
+- Python 3.10+
+- Node.js 22.12+ (the repository's `frontend/.nvmrc` pins Node 22.16.0)
+- A Sarvam API key with access to the features/models used
+- A Supabase project for Auth, history and avatars
 
-- Python 3.10 or newer
-- Node.js and npm
-- A Sarvam API key with access to the models/features used by the app
-- A Supabase project for authentication, database history, and profile pictures
-
-### 1. Configure the backend
-
+### 1. Backend
 From the repository root:
 
 ```bash
@@ -175,23 +153,23 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-Add your private Sarvam API key to `backend/.env`:
+Set private values in `backend/.env`:
 
 ```env
 SARVAM_API_KEY=your_private_sarvam_api_key
 SARVAM_MODEL=sarvam-105b
+FRONTEND_ORIGINS=http://localhost:5173
 ```
 
-Start the API:
+Run:
 
 ```bash
 uvicorn main:app --reload --reload-exclude ".venv/*" --port 8000
 ```
 
-The API is available at `http://127.0.0.1:8000`. Check its health endpoint at `http://127.0.0.1:8000/health`.
+The API is available at `http://127.0.0.1:8000`; health check: `/health`.
 
-### 2. Configure the frontend
-
+### 2. Frontend
 Open another terminal from the repository root:
 
 ```bash
@@ -200,35 +178,28 @@ npm install
 cp .env.example .env
 ```
 
-Set the frontend environment variables in `frontend/.env`:
+Set `frontend/.env`:
 
 ```env
 VITE_API_BASE_URL=http://127.0.0.1:8000
 VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 VITE_SUPABASE_ANON_KEY=your_supabase_publishable_or_anon_key
-VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-VITE_SUPABASE_ANON_KEY=your_supabase_publishable_or_anon_key
 ```
 
-Then start the frontend:
+Then run:
 
 ```bash
 npm run dev
 ```
 
-Vite normally serves the app at `http://127.0.0.1:5173`.
-
-### 3. Configure Supabase
-
-In your Supabase project:
-
+### 3. Supabase setup
 1. Enable Email authentication.
-2. Enable Google as an authentication provider and configure its OAuth client credentials.
-3. Add your local and deployed frontend URLs to the Supabase Auth URL configuration (Site URL and allowed Redirect URLs).
-4. Create the `analysis_history` table and enable RLS. The app expects the columns below.
-5. Create a public Storage bucket named `avatars` for profile pictures and configure Storage policies so authenticated users can upload only to their own user-ID folder.
+2. Enable Google OAuth and configure its provider credentials.
+3. Add local and deployed frontend origins to Supabase Auth Site URL and allowed Redirect URLs.
+4. Create the history table and owner-only policies below (review existing policies first to avoid duplicates).
+5. Create a public Storage bucket named `avatars`; restrict uploads to authenticated users writing only in their own user-ID folder.
 
-Example SQL for the analysis history table and owner-only access:
+Example SQL (adjust if the table or policies already exist):
 
 ```sql
 create table if not exists public.analysis_history (
@@ -247,117 +218,110 @@ create table if not exists public.analysis_history (
 alter table public.analysis_history enable row level security;
 
 create policy "Users can read their own analysis history"
-on public.analysis_history for select
-to authenticated
+on public.analysis_history for select to authenticated
 using (auth.uid() = user_id);
 
 create policy "Users can insert their own analysis history"
-on public.analysis_history for insert
-to authenticated
+on public.analysis_history for insert to authenticated
 with check (auth.uid() = user_id);
 
 create policy "Users can update their own analysis history"
-on public.analysis_history for update
+on public.analysis_history for update to authenticated
 using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
 
 create policy "Users can delete their own analysis history"
-on public.analysis_history for delete
-to authenticated
+on public.analysis_history for delete to authenticated
 using (auth.uid() = user_id);
 
 create index if not exists analysis_history_user_created_idx
 on public.analysis_history (user_id, created_at desc);
 ```
 
-If these policies already exist, do not create duplicate policies. Review the policies in the Supabase dashboard before applying the SQL again.
+The UPDATE policy matters because subsequent turns in a saved voice conversation update the existing history row. Do not blindly re-run policy creation SQL if equivalent policies already exist.
 
-For the `avatars` bucket, the app stores the public avatar URL in the user's Supabase Auth metadata. Configure the bucket as public for image display, and restrict uploads to authenticated users writing under a path whose first folder is their own user ID. Do not allow users to overwrite another user's files.
+### 4. Backend API routes
 
-### 4. Build for production
-
-From the frontend directory:
-
-```bash
-npm run build
-```
-
-The production build is generated in `frontend/dist`.
-
----
-
-## API endpoints
-
-| Method | Endpoint | Purpose |
+| Method | Route | Purpose |
 |---|---|---|
-| GET | `/health` | Backend health check |
-| POST | `/api/analyze` | Analyse submitted message text |
-| POST | `/api/parse-image` | Extract text from a screenshot |
-| POST | `/api/transcribe` | Transcribe an audio recording |
-| POST | `/api/speak-warning` | Generate a spoken safety warning |\n| POST | `/api/report/pdf` | Generate and download a PDF report |
+| GET | `/health` | Health check |
+| POST | `/api/analyze` | Analyse submitted text |
+| POST | `/api/parse-image` | Extract screenshot text |
+| POST | `/api/transcribe` | Transcribe audio |
+| POST | `/api/voice-chat` | Generate conversational response |
+| POST | `/api/speak-warning` | Generate spoken safety warning |
+| POST | `/api/report-helper` | Extract complaint fields and draft |
+| POST | `/api/report/pdf` | Generate downloadable PDF |
 
-### Example: analyse text
+## Deployment
 
-`POST /api/analyze`
+### Current production setup
+- Frontend: Netlify, built from `frontend`.
+- Backend: Render, running the FastAPI application from `backend`.
+- Supabase: Auth, PostgreSQL history and avatar Storage.
+- Sarvam: API calls are made by the backend.
 
-Request body:
+### Cloudflare Pages migration (planned)
+The frontend is a static Vite app; the current state-based navigation does not require a Worker or custom path rewrites.
 
-```json
-{
-  "text": "Your bank account will be blocked today. Share your OTP.",
-  "language": "English"
-}
-```
+Cloudflare Pages settings:
+- Framework preset: Vite
+- Root directory: `frontend`
+- Build command: `npm install --no-audit --no-fund && npm run build`
+- Build output directory: `dist`
+- Node.js: 22.12+ (set `NODE_VERSION=22.16.0` or use the repository `.nvmrc` if supported by the Pages build image)
 
-The `language` value must be `English`, `Telugu`, or `Hindi`. Text length must be between 10 and 8,000 characters.
+Set these Pages build environment variables:
+- `VITE_API_BASE_URL` = the existing Render API origin
+- `VITE_SUPABASE_URL` = Supabase project URL
+- `VITE_SUPABASE_ANON_KEY` = Supabase publishable/anon key
 
-The backend uses the Sarvam Chat Completions endpoint. The API key is read only from the backend environment; never put it in frontend code.
+Before switching traffic:
+1. Deploy the Pages project from GitHub.
+2. Add the exact Cloudflare Pages production origin to Render's comma-separated `FRONTEND_ORIGINS` environment variable.
+3. Add the Pages origin to Supabase Auth Site URL/allowed Redirect URLs and verify Google OAuth.
+4. Test sign-in, text/image/audio analysis, voice chat, spoken warnings, complaint helper, family sharing, Spot the Scam, history and profile/avatar.
+5. Keep Netlify active until the Cloudflare deployment passes those checks. Do not remove Netlify configuration until the migration is verified.
 
----
+### Render environment variables
+- `SARVAM_API_KEY`: private Sarvam credential.
+- `SARVAM_MODEL`: model name, currently `sarvam-105b`.
+- `FRONTEND_ORIGINS`: comma-separated exact browser origins, e.g. `https://your-site.pages.dev,https://your-custom-domain.example`.
 
-## Privacy and security
+CORS only controls browser cross-origin access; it is not API authentication.
 
-- Keep the Sarvam API key on the backend. Never commit API keys, OAuth client secrets, service-role keys, or private environment files.
-- The frontend uses the Supabase publishable/anon key. Do not use a Supabase service-role key in the browser.\n- PDF generation is request-based and temporary; generated PDFs are returned to the browser and are not persisted on the backend.
-- Enable and verify Supabase RLS for analysis history. Client-side filtering is not a security boundary.
-- Restrict avatar uploads to each authenticated user's own storage folder.
-- Remove names, phone numbers, account details, OTPs, passwords, and other private information before submitting test content.
-- Avoid uploading confidential messages or recordings unless you have permission and understand the applicable data handling terms.
+## Security and known hardening work
+
+- Never expose `SARVAM_API_KEY`, Supabase service-role credentials or OAuth secrets in frontend code.
+- The Supabase browser key is the publishable/anon key; enforce RLS for all user-owned data.
+- Verify Storage policies so users cannot upload into another user's avatar folder.
+- The current backend CORS allow-list is explicit, but the Sarvam-backed API routes are not protected by application-level user authentication/rate limiting. CORS is not a security boundary. Before unrestricted public launch, add request throttling/quotas and upload/request-size limits, and consider validating Supabase access tokens server-side.
+- Do not send OTPs, PINs, passwords, CVVs, full account/card numbers or other unnecessary sensitive details in test data.
 
 ## Limitations
 
-- The risk score is heuristic and is not a statistically calibrated probability of fraud.
-- A low score, missing warning signs, or a clean-looking report does not establish that a message or sender is genuine.
-- ScamShield cannot guarantee detection of every scam, verify a sender's identity, certify URLs as safe, or replace official verification.
-- Screenshot extraction and speech transcription depend on image/audio quality and the upstream Sarvam services. PDF reports do not embed the original audio file; they include the transcript used for analysis. Screenshot embedding may fall back to extracted text if an uploaded image cannot be decoded.
-- Analysis history and profile-picture functionality depend on correct Supabase Auth, database, RLS, and Storage configuration.
-- Availability of each AI feature depends on the configured Sarvam account, model access, and API credits.
+- The risk score is heuristic, not a probability.
+- ScamShield cannot guarantee detection, verify a caller's identity or certify a URL as safe.
+- Transcription and screenshot extraction depend on input quality and upstream Sarvam availability.
+- History, OAuth and avatars depend on correct Supabase configuration.
+- AI features depend on Sarvam model access and available API credits.
 
-## Testing
+## Tests and CI
 
-Backend tests are located in `backend/tests/`. With the backend virtual environment activated:
+Run backend tests:
 
 ```bash
 cd backend
+pip install -r requirements.txt pytest
 pytest -q
 ```
 
-Frontend production build check:
+Run frontend production build:
 
 ```bash
 cd frontend
+npm install
 npm run build
 ```
 
-Run these checks in your environment before describing a release as fully tested. Manual demonstrations or a successful deployment do not replace a representative accuracy evaluation.
-
-
-## Current hosting and Cloudflare Pages migration
-
-Current architecture: React/Vite frontend on Netlify, FastAPI backend on Render, Supabase Auth/PostgreSQL/Storage, and Sarvam APIs called only from the backend.
-
-Cloudflare Pages settings when ready: framework Vite; root directory `frontend`; build command `npm run build`; output directory `dist`; Node.js 22.12 or newer. Configure `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY` as build variables. Keep `SARVAM_API_KEY` only in Render.
-
-Before deploying Cloudflare, add the exact Pages origin to Render's `FRONTEND_ORIGINS` comma-separated allow-list and to Supabase Auth Site URL/allowed redirect URLs. Test email and Google sign-in, all analysis modes, voice chat, spoken warnings, complaint drafting, family sharing, practice audio, history, profile/avatar and password changes. Keep Netlify until Cloudflare is verified. The current app uses state-based navigation; no custom path rewrite is required unless URL-based routes are added later.
-
-CORS is not authentication. Add rate limits, quotas and request-size controls to public Sarvam-backed endpoints before unrestricted public launch.
+GitHub Actions runs both checks on pushes and pull requests to `main`. A green build is a code/build check, not a substitute for live integration testing against Render, Supabase and Sarvam.
