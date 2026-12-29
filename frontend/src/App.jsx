@@ -126,7 +126,7 @@ export default function App() {
       } catch {
         throw new Error(
           `The analysis API returned HTML instead of JSON (HTTP ${response.status}). ` +
-          "Check the Netlify VITE_API_BASE_URL value and confirm it points to the Render API."
+          "Check VITE_API_BASE_URL and confirm it points to the Render API."
         );
       }
       if (!response.ok) throw new Error(data.detail || "Analysis failed. Please try again.");
